@@ -3,7 +3,7 @@ import { Login } from './Login.tsx'
 import { useSesion } from './sesion.ts'
 
 const Centrado = ({ children }: { children: ReactNode }) => (
-  <main className="grid min-h-dvh place-items-center bg-white p-6 text-center text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+  <main className="grid min-h-dvh place-items-center bg-background p-6 text-center text-foreground">
     <div className="space-y-3">{children}</div>
   </main>
 )
@@ -19,7 +19,7 @@ export const Sesion = ({ children }: { children: ReactNode }) => {
   if (sesion.isPending) {
     return (
       <Centrado>
-        <p className="text-neutral-500 text-sm">Cargando…</p>
+        <p className="text-muted-foreground text-sm">Cargando…</p>
       </Centrado>
     )
   }
@@ -33,7 +33,7 @@ export const Sesion = ({ children }: { children: ReactNode }) => {
         <button
           type="button"
           onClick={() => sesion.refetch()}
-          className="rounded-md border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700"
+          className="min-h-11 rounded-md border border-input px-3 py-2 text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           Reintentar
         </button>

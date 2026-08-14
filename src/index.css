@@ -1,5 +1,171 @@
 @import "tailwindcss";
 
+/* La documentación nombra clases como ejemplo y como contraejemplo
+   (`bg-white`, `text-neutral-500`). Tailwind escanea todo el proyecto, así que
+   sin esto las tomaría por uso real y generaría CSS muerto. */
+@source not "../**/*.md";
+
 /* RF-X4: el modo oscuro se decide por la clase `dark` en <html>, no por
    prefers-color-scheme, para poder alternarlo desde la app. */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Los tokens del sistema de diseño (documentacion/sistema-de-diseno.md).
+   Los valores oklch se copian literalmente de node_modules/tailwindcss/theme.css:
+   la escala neutra es `zinc` y el acento es `indigo`. No se escriben a ojo ni se
+   aproximan — si hace falta un valor nuevo, se copia de ahí.
+
+   Los nombres de la capa base están en inglés a propósito: son el contrato que
+   esperan los componentes de shadcn/ui cuando se copian al repo. Todo lo que
+   inventa el proyecto (ingreso, egreso, foco, descanso, vencida, etiqueta-*)
+   va en español, como el resto del código. */
+
+:root {
+  --background: oklch(98.5% 0 none); /* zinc-50 */
+  --foreground: oklch(21% 0.006 285.885); /* zinc-900 */
+
+  --card: #fff;
+  --card-foreground: oklch(21% 0.006 285.885); /* zinc-900 */
+  --popover: #fff;
+  --popover-foreground: oklch(21% 0.006 285.885); /* zinc-900 */
+
+  --primary: oklch(51.1% 0.262 276.966); /* indigo-600 */
+  --primary-foreground: #fff;
+
+  --secondary: oklch(96.7% 0.001 286.375); /* zinc-100 */
+  --secondary-foreground: oklch(21% 0.006 285.885); /* zinc-900 */
+
+  --muted: oklch(96.7% 0.001 286.375); /* zinc-100 */
+  --muted-foreground: oklch(55.2% 0.016 285.938); /* zinc-500 */
+
+  /* Ojo: en shadcn `accent` es el fondo del hover, NO el color de marca. El
+     acento del proyecto (índigo) es `primary`. Poner índigo acá rompe el hover
+     de todos los componentes copiados. */
+  --accent: oklch(96.7% 0.001 286.375); /* zinc-100 */
+  --accent-foreground: oklch(21% 0.006 285.885); /* zinc-900 */
+
+  --border: oklch(92% 0.004 286.32); /* zinc-200 — separadores, decorativo */
+  --input: oklch(70.5% 0.015 286.067); /* zinc-400 — ver la nota de contraste */
+  --ring: oklch(58.5% 0.233 277.117); /* indigo-500 */
+
+  --destructive: oklch(57.7% 0.245 27.325); /* red-600 */
+  --destructive-foreground: #fff;
+
+  /* Semánticos del proyecto. Van un escalón más oscuros que las etiquetas (700
+     y no 600) porque estos SÍ pintan texto — un total, una fecha vencida — y a
+     600 el verde, el teal y el ámbar quedan abajo de 4.5:1 sobre zinc-50. */
+  --ingreso: oklch(50.8% 0.118 165.612); /* emerald-700 — RF-F5, RF-F7 */
+  --egreso: oklch(50.5% 0.213 27.518); /* red-700 — RF-F5, RF-F7 */
+  --foco: oklch(51.1% 0.262 276.966); /* indigo-600 — RF-P3, RF-P4 */
+  --descanso: oklch(51.1% 0.096 186.391); /* teal-700 — RF-P3 */
+  --vencida: oklch(55.5% 0.163 48.998); /* amber-700 — RF-T3, RF-H1 */
+
+  /* Los 8 colores de tags y categorías. El slug es lo que guarda la base en
+     `tag.color` y `category.color`; el valor lo pone cada tema. Nunca pintan
+     texto: son un punto o una barra. */
+  --etiqueta-rojo: oklch(57.7% 0.245 27.325); /* red-600 */
+  --etiqueta-ambar: oklch(66.6% 0.179 58.318); /* amber-600 */
+  --etiqueta-verde: oklch(59.6% 0.145 163.225); /* emerald-600 */
+  --etiqueta-teal: oklch(60% 0.118 184.704); /* teal-600 */
+  --etiqueta-azul: oklch(58.8% 0.158 241.966); /* sky-600 */
+  --etiqueta-violeta: oklch(54.1% 0.281 293.009); /* violet-600 */
+  --etiqueta-rosa: oklch(59.2% 0.249 0.584); /* pink-600 */
+  --etiqueta-gris: oklch(44.2% 0.017 285.786); /* zinc-600 */
+
+  /* 0.5rem deja `rounded-md` en 6px, que es el radio que ya se venía usando. */
+  --radius: 0.5rem;
+}
+
+/* Solo lo que cambia: el oscuro sube un escalón los colores saturados (600 → 400)
+   porque sobre zinc-950 un 600 se apaga. */
+.dark {
+  --background: oklch(14.1% 0.005 285.823); /* zinc-950 */
+  --foreground: oklch(98.5% 0 none); /* zinc-50 */
+
+  --card: oklch(21% 0.006 285.885); /* zinc-900 */
+  --card-foreground: oklch(98.5% 0 none); /* zinc-50 */
+  --popover: oklch(21% 0.006 285.885); /* zinc-900 */
+  --popover-foreground: oklch(98.5% 0 none); /* zinc-50 */
+
+  --primary: oklch(67.3% 0.182 276.935); /* indigo-400 */
+  --primary-foreground: oklch(14.1% 0.005 285.823); /* zinc-950 */
+
+  --secondary: oklch(27.4% 0.006 286.033); /* zinc-800 */
+  --secondary-foreground: oklch(98.5% 0 none); /* zinc-50 */
+
+  --muted: oklch(27.4% 0.006 286.033); /* zinc-800 */
+  --muted-foreground: oklch(70.5% 0.015 286.067); /* zinc-400 */
+
+  --accent: oklch(27.4% 0.006 286.033); /* zinc-800 */
+  --accent-foreground: oklch(98.5% 0 none); /* zinc-50 */
+
+  --border: oklch(27.4% 0.006 286.033); /* zinc-800 */
+  --input: oklch(44.2% 0.017 285.786); /* zinc-600 */
+  --ring: oklch(67.3% 0.182 276.935); /* indigo-400 */
+
+  --destructive: oklch(70.4% 0.191 22.216); /* red-400 */
+  --destructive-foreground: oklch(14.1% 0.005 285.823); /* zinc-950 */
+
+  --ingreso: oklch(76.5% 0.177 163.223); /* emerald-400 */
+  --egreso: oklch(70.4% 0.191 22.216); /* red-400 */
+  --foco: oklch(67.3% 0.182 276.935); /* indigo-400 */
+  --descanso: oklch(77.7% 0.152 181.912); /* teal-400 */
+  --vencida: oklch(82.8% 0.189 84.429); /* amber-400 */
+
+  --etiqueta-rojo: oklch(70.4% 0.191 22.216); /* red-400 */
+  --etiqueta-ambar: oklch(82.8% 0.189 84.429); /* amber-400 */
+  --etiqueta-verde: oklch(76.5% 0.177 163.223); /* emerald-400 */
+  --etiqueta-teal: oklch(77.7% 0.152 181.912); /* teal-400 */
+  --etiqueta-azul: oklch(74.6% 0.16 232.661); /* sky-400 */
+  --etiqueta-violeta: oklch(70.2% 0.183 293.541); /* violet-400 */
+  --etiqueta-rosa: oklch(71.8% 0.202 349.761); /* pink-400 */
+  --etiqueta-gris: oklch(70.5% 0.015 286.067); /* zinc-400 */
+}
+
+/* `inline` es lo que hace que las clases queden como `var(--background)` en vez
+   de con el valor resuelto en build: sin eso, la clase `dark` no cambiaría nada. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-ingreso: var(--ingreso);
+  --color-egreso: var(--egreso);
+  --color-foco: var(--foco);
+  --color-descanso: var(--descanso);
+  --color-vencida: var(--vencida);
+
+  --color-etiqueta-rojo: var(--etiqueta-rojo);
+  --color-etiqueta-ambar: var(--etiqueta-ambar);
+  --color-etiqueta-verde: var(--etiqueta-verde);
+  --color-etiqueta-teal: var(--etiqueta-teal);
+  --color-etiqueta-azul: var(--etiqueta-azul);
+  --color-etiqueta-violeta: var(--etiqueta-violeta);
+  --color-etiqueta-rosa: var(--etiqueta-rosa);
+  --color-etiqueta-gris: var(--etiqueta-gris);
+
+  /* La escala de radios sale de --radius, como en shadcn. */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}

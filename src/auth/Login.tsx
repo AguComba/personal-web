@@ -27,11 +27,11 @@ export const Login = () => {
   const mensaje = formState.errors.password?.message ?? mensajeDeError(login.error)
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-white p-6 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+    <main className="grid min-h-dvh place-items-center bg-background p-6 text-foreground">
       <form onSubmit={enviar} noValidate className="w-full max-w-xs space-y-4">
         <div className="space-y-1">
           <h1 className="font-medium text-lg">personal</h1>
-          <p className="text-neutral-500 text-sm">Entrá con tu contraseña.</p>
+          <p className="text-muted-foreground text-sm">Entrá con tu contraseña.</p>
         </div>
 
         <input
@@ -43,11 +43,11 @@ export const Login = () => {
           aria-label="Contraseña"
           aria-invalid={mensaje !== null && mensaje !== undefined}
           // text-base y no text-sm: abajo de 16px iOS hace zoom al enfocar el input.
-          className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-base outline-none focus:border-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:focus:border-neutral-100"
+          className="w-full rounded-md border border-input bg-card px-3 py-2 text-base aria-invalid:border-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         />
 
         {mensaje && (
-          <p role="alert" className="text-red-600 text-sm dark:text-red-400">
+          <p role="alert" className="text-destructive text-sm">
             {mensaje}
           </p>
         )}
@@ -55,7 +55,8 @@ export const Login = () => {
         <button
           type="submit"
           disabled={login.isPending}
-          className="w-full rounded-md bg-neutral-900 px-3 py-2 font-medium text-sm text-white disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900"
+          // min-h-11 son los 44px de área táctil mínima.
+          className="min-h-11 w-full rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground text-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50"
         >
           {login.isPending ? 'Entrando…' : 'Entrar'}
         </button>

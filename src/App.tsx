@@ -6,15 +6,15 @@ const Home = () => {
   const logout = useLogout()
 
   return (
-    <main className="grid min-h-dvh place-items-center gap-4 bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
-      <p className="text-neutral-500 text-sm tracking-wide">personal-web</p>
+    <main className="grid min-h-dvh place-items-center gap-4 bg-background text-foreground">
+      <p className="text-muted-foreground text-sm tracking-wide">personal-web</p>
 
       {/* Provisional: se va a la barra de navegación cuando haya una. */}
       <button
         type="button"
         onClick={() => logout.mutate()}
         disabled={logout.isPending}
-        className="rounded-md border border-neutral-300 px-3 py-2 text-sm disabled:opacity-50 dark:border-neutral-700"
+        className="min-h-11 rounded-md border border-input px-3 py-2 text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50"
       >
         Cerrar sesión
       </button>

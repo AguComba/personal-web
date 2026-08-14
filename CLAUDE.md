@@ -13,6 +13,7 @@ Vive en `../documentacion/` (fuera de este repo). **`stack.md` es la fuente de v
 | Archivo | Cuándo leerlo |
 |---|---|
 | `stack.md` | Antes de tocar cualquier decisión de tecnología, versión o dependencia |
+| `sistema-de-diseno.md` | **Antes de escribir cualquier color, tamaño de texto o espaciado** |
 | `alcance-proyecto-personal.md` | Requerimientos RF/RNF (§5, §7) y qué está fuera de alcance (§6) |
 | `plan-de-implementacion.md` | En qué etapa estamos y qué bloquea qué |
 | `historias-de-usuario.md` | Las 28 HU, una por requerimiento funcional |
@@ -66,10 +67,23 @@ Están tomadas en `stack.md` §3 y §6. No se "resuelven" instalando una librer�
 - **Calendario: grilla propia** con `date-fns`. Una grilla mensual con tareas por día son ~80 líneas; FullCalendar está descartado.
 - **Fechas:** `date-fns` + `TZDate` de `@date-fns/tz` con `America/Argentina/Cordoba` fija (RNF-D2). Nada de Luxon, Moment ni dayjs.
 - **Componentes:** Tailwind 4 (vía `@tailwindcss/vite`) + shadcn/ui **copiado al repo**, no instalado como dependencia. Material UI y Chakra están descartados por bundle y runtime de estilos.
-- **Dark mode** por clase `dark` en `<html>` (RF-X4).
+- **Dark mode** por clase `dark` en `<html>` (RF-X4). Los valores de los dos temas ya están definidos; el toggle es de la etapa 5.
 - **Markdown:** `react-markdown` + `remark-gfm`. RF-N2 pide editor de **texto plano con preview**: nada de TipTap ni WYSIWYG.
 - **Drag & drop** (`@dnd-kit/core`) es solo desktop y solo *después* de que la edición de fecha por formulario ya cumpla la HU (RF-T5).
 - **Montos** en centavos como enteros: la conversión a pesos es de presentación.
+
+## Diseño
+
+Todo está en `../documentacion/sistema-de-diseno.md`; los valores viven en `src/index.css`. Lo que hay que saber para no romperlo:
+
+- **Ningún color se escribe suelto.** Nada de `bg-white`, `text-neutral-500` ni un hex: siempre un token (`bg-background`, `text-muted-foreground`, `text-ingreso`). Un color fuera de los tokens es un color que el modo oscuro no puede corregir.
+- **Los tokens no llevan variante `dark:`.** `bg-background` ya cambia solo. Si estás escribiendo `dark:` para un color, es que estás usando la clase equivocada.
+- **Los nombres de la capa base están en inglés** (`background`, `foreground`, `muted-foreground`, `primary`, `border`, `input`, `ring`, `destructive`) porque es el contrato de shadcn/ui. Lo que inventa el proyecto va en español: `ingreso`, `egreso`, `foco`, `descanso`, `vencida`, `etiqueta-*`.
+- **`accent` es el fondo del hover, no el acento.** El acento del proyecto es `primary`.
+- **Los colores de tag y categoría son 8 slugs**, no hex (`src/dominio/colores.ts`, copia de `api/`). Nunca pintan texto: son un punto o una barra, y el texto va en `foreground`. La clase sale del mapa `fondoDeColor`, escrita entera — Tailwind no encuentra un `` `bg-etiqueta-${x}` `` armado en runtime.
+- **Los `<input>` van en `text-base`**, nunca `text-sm`: abajo de 16px iOS hace zoom al enfocar.
+- **44px de área táctil** (`min-h-11`) en todo lo que se toque, y foco siempre visible con `focus-visible:ring-2 focus-visible:ring-ring`.
+- `index.css` tiene un `@source not "../**/*.md"`: Tailwind escanea todo el proyecto y sin eso los nombres de clase citados en los `.md` generarían CSS muerto.
 
 ## PWA
 
