@@ -1,8 +1,8 @@
-# personal-web
+# web
 
 Frontend del [proyecto personal](../documentacion/alcance-proyecto-personal.md). Vite + React + TypeScript.
 
-El contrato con el backend está documentado en el README de [`personal-api`](../personal-api/README.md).
+El contrato con el backend está documentado en el README de [`api/`](../api/README.md).
 Los esquemas Zod se **copian a mano** desde el backend: no hay paquete compartido (alcance §3).
 
 ## Requisitos
