@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+/* RF-X4: el modo oscuro se decide por la clase `dark` en <html>, no por
+   prefers-color-scheme, para poder alternarlo desde la app. */
+@custom-variant dark (&:where(.dark, .dark *));
