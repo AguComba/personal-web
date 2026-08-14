@@ -19,7 +19,7 @@ Vive en `../documentacion/` (fuera de este repo). **`stack.md` es la fuente de v
 
 El contrato con el backend está en `../api/README.md`.
 
-Estado actual: **etapa 0** (esqueleto). Una sola ruta con una pantalla vacía. La etapa 1 es el pomodoro, que es puro cliente y no depende de la API.
+Estado actual: **etapa 0** (esqueleto). Una sola ruta con una pantalla vacía, detrás del login. La etapa 1 es el pomodoro, que es puro cliente y no depende de la API.
 
 ## Comandos
 
@@ -43,6 +43,16 @@ Apunta a `src/` y está definido en **dos lugares que hay que mantener sincroniz
 **TanStack Query es el único estado global** (el `QueryClientProvider` está en `src/main.tsx`). Para datos del servidor no se usa Redux, Zustand, Jotai ni Context: la cache de Query ya cubre el 95% del estado de esta app.
 
 La única excepción prevista es el **pomodoro** (RF-P6): necesita un Context propio porque su timer tiene que seguir corriendo mientras se navega, y persiste configuración y estado en `localStorage` para sobrevivir a un refresh.
+
+## Sesión y llamadas a la API
+
+**Toda petición pasa por `pedir()` de `src/api/cliente.ts`.** Nada de `fetch` suelto en un componente: ahí está la base `/api`, el parseo del `{ error }` que contesta el backend y el `ErrorApi` con el código HTTP a mano, que es lo que permite distinguir un 401 de un 429.
+
+- **La cookie es `HttpOnly`: el front no la lee, no la guarda y no la manda.** La adjunta el navegador. No hay token en `localStorage` ni header `Authorization`, y no hay que agregar `credentials: 'include'` — en producción el mismo proceso sirve el SPA y la API, y en dev el proxy de Vite mantiene todo same-origin.
+- `<Sesion>` (`src/auth/Sesion.tsx`) envuelve las rutas en `App.tsx` y es la puerta de la app. **No hay ruta `/login`** a propósito: el gate renderiza el login en el lugar, así se conserva la URL en la que estabas y no hace falta lógica de "volver a donde iba".
+- El gate distingue tres estados, y los tres importan: cargando, **API que no responde** y sin sesión. Mostrar el login cuando la Pi está reiniciando haría pensar que la contraseña dejó de andar.
+- Un `401` en cualquier petición devuelve la app al login solo, desde el `QueryCache`/`MutationCache` de `src/main.tsx`. Es lo que evita que una cookie vencida a los 30 días se vea como errores sueltos.
+- En el logout se limpia la cache con `removeQueries`, **nunca con `cache.clear()`**: `clear()` también tira la entrada de la sesión y deja al observador ya montado enganchado a la entrada vieja, así que la UI se queda mostrando la app como si nada.
 
 ## Tipos compartidos
 

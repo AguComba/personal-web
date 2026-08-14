@@ -17,6 +17,10 @@ pnpm install
 pnpm dev          # http://localhost:5173, con proxy de /api a 127.0.0.1:3000
 ```
 
+**El backend tiene que estar corriendo**: la app arranca preguntando por la sesión y
+sin respuesta muestra "El servidor no está respondiendo". El proxy de `/api` no es una
+comodidad, es lo que mantiene todo same-origin para que viaje la cookie de sesión.
+
 | Script | Qué hace |
 |---|---|
 | `pnpm dev` | Server de desarrollo con HMR |
@@ -24,6 +28,17 @@ pnpm dev          # http://localhost:5173, con proxy de /api a 127.0.0.1:3000
 | `pnpm preview` | Sirve el build local |
 | `pnpm typecheck` | Solo los tipos |
 | `pnpm lint` / `pnpm format` | Biome |
+
+## Sesión
+
+Toda la app está detrás de `<Sesion>` (`src/auth/Sesion.tsx`), que envuelve las rutas
+en `App.tsx`. **No hay ruta `/login`**: cuando no hay sesión, el gate renderiza la
+pantalla de login en el lugar, así la URL en la que estabas se conserva y al entrar
+volvés a ella sin lógica de redirección.
+
+La cookie es `HttpOnly`: el front nunca la lee ni la manda a mano. Todo pasa por
+`pedir()` en `src/api/cliente.ts`, y un `401` en cualquier petición devuelve la app al
+login solo (el handler está en `src/main.tsx`).
 
 ## Convenciones
 
