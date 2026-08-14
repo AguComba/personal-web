@@ -49,4 +49,17 @@ login solo (el handler está en `src/main.tsx`).
 
 ## Deploy
 
-`pnpm build` y los estáticos de `dist/` los sirve el backend: un proceso, un puerto.
+Este repo se empaqueta como una **imagen de nginx con el `dist/` adentro**
+([`Dockerfile`](Dockerfile) + [`nginx.conf`](nginx.conf)). El `pnpm build` corre al
+construir la imagen, nunca en la Pi, y la imagen final no lleva Node.
+
+```bash
+docker build -t personal-web .
+```
+
+Ese nginx sirve los estáticos con fallback de SPA **y proxea `/api`** al contenedor de
+la API. El proxy no es comodidad: mantiene un solo origen, que es lo que permite que la
+cookie de sesión funcione sin CORS ni `SameSite=None` — imposibles sin HTTPS.
+
+El `nginx.conf` apunta al host `api`. Ese nombre **tiene que resolver cuando arranca
+nginx**, o el contenedor no levanta.

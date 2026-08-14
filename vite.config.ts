@@ -11,7 +11,8 @@ export default defineConfig({
     },
   },
   server: {
-    // En dev el front corre aparte; en producción lo sirve el mismo backend.
+    // Solo para dev. En producción el mismo trabajo lo hace nginx (nginx.conf):
+    // sirve el bundle y proxea /api al contenedor de la API.
     proxy: {
       '/api': 'http://127.0.0.1:3000',
     },

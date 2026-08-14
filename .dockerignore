@@ -1,0 +1,17 @@
+node_modules
+dist
+.env
+.env.*
+
+.git
+.github
+*.md
+biome.json
+mise.toml
+.nvmrc
+*.log
+.DS_Store
+Dockerfile
+.dockerignore
+
+# nginx.conf NO va acá: el Dockerfile lo copia a la imagen final.

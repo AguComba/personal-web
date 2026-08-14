@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Frontend del proyecto personal: una app self-hosted en una Raspberry Pi, **un solo usuario**, accesible únicamente por Tailscale. Reemplaza notas, finanzas, calendario/tareas y pomodoro con un modelo de datos común. Es una PWA responsive, mobile-first en las pantallas de carga rápida.
+Frontend del proyecto personal: una app self-hosted en una Raspberry Pi de la red de casa, **un solo usuario**, accesible por IP en la LAN y por Tailscale cuando se está afuera. Reemplaza notas, finanzas, calendario/tareas y pomodoro con un modelo de datos común. Es una PWA responsive, mobile-first en las pantallas de carga rápida.
 
 El proyecto se escribe en español: código, comentarios, commits y documentación.
 
@@ -49,7 +49,7 @@ La única excepción prevista es el **pomodoro** (RF-P6): necesita un Context pr
 
 **Toda petición pasa por `pedir()` de `src/api/cliente.ts`.** Nada de `fetch` suelto en un componente: ahí está la base `/api`, el parseo del `{ error }` que contesta el backend y el `ErrorApi` con el código HTTP a mano, que es lo que permite distinguir un 401 de un 429.
 
-- **La cookie es `HttpOnly`: el front no la lee, no la guarda y no la manda.** La adjunta el navegador. No hay token en `localStorage` ni header `Authorization`, y no hay que agregar `credentials: 'include'` — en producción el mismo proceso sirve el SPA y la API, y en dev el proxy de Vite mantiene todo same-origin.
+- **La cookie es `HttpOnly`: el front no la lee, no la guarda y no la manda.** La adjunta el navegador. No hay token en `localStorage` ni header `Authorization`, y no hay que agregar `credentials: 'include'` — en producción nginx sirve el SPA y proxea `/api`, y en dev lo mismo hace el proxy de Vite: en los dos casos el navegador ve un solo origen.
 - `<Sesion>` (`src/auth/Sesion.tsx`) envuelve las rutas en `App.tsx` y es la puerta de la app. **No hay ruta `/login`** a propósito: el gate renderiza el login en el lugar, así se conserva la URL en la que estabas y no hace falta lógica de "volver a donde iba".
 - El gate distingue tres estados, y los tres importan: cargando, **API que no responde** y sin sesión. Mostrar el login cuando la Pi está reiniciando haría pensar que la contraseña dejó de andar.
 - Un `401` en cualquier petición devuelve la app al login solo, desde el `QueryCache`/`MutationCache` de `src/main.tsx`. Es lo que evita que una cookie vencida a los 30 días se vea como errores sueltos.
@@ -103,4 +103,13 @@ Lint y formato son **Biome**, no ESLint, Prettier ni oxlint: comillas simples, s
 
 ## Deploy
 
-`pnpm build` y los estáticos de `dist/` los sirve el mismo backend: un proceso, un puerto. En dev el front corre aparte y el proxy de Vite manda `/api` al `127.0.0.1:3000`.
+Este repo se empaqueta como una **imagen Docker de nginx con el `dist/` adentro** (`Dockerfile` + `nginx.conf`). El `pnpm build` corre al construir la imagen, nunca en la Pi, y la imagen final no tiene Node.
+
+Ese nginx hace dos cosas y las dos importan:
+
+1. **Sirve los estáticos** con fallback de SPA (`try_files ... /index.html`), para que entrar directo a una ruta de react-router desde el celular devuelva el HTML.
+2. **Proxea `/api`** al contenedor de la API. Es lo que mantiene un solo origen, y por eso la cookie de sesión funciona sin CORS ni `SameSite=None` — que sin HTTPS (RNF-S4) dejarían el login en un bucle.
+
+El `nginx.conf` apunta al host `api`. Ese nombre **tiene que resolver cuando arranca nginx** o el contenedor no levanta.
+
+En dev nada de esto corre: `pnpm dev` y el proxy de Vite manda `/api` al `127.0.0.1:3000`.
