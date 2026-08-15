@@ -85,9 +85,11 @@ Cinco cosas que no son obvias y que se rompen si se tocan de memoria:
 
 `notas.ts` es dominio puro —los esquemas Zod copiados de `api/README.md`, los límites y las funciones de formato—; `consultas.ts` tiene todo lo que habla con la API; el resto son vistas. Las pantallas viven en `src/paginas/`, como el resto.
 
-**Leer y editar son dos pantallas, no una.** Tocar una nota en el listado la abre para leerla (`/notas/:id`, `Nota.tsx`) y editarla es un paso aparte detrás del lápiz de arriba (`/notas/:id/editar` y `/notas/nueva`, `EditarNota.tsx`). Abrir directo en el editor deja sin forma de simplemente leer una nota, que es lo que uno hace la mayor parte de las veces.
+**Leer y editar son dos pantallas, no una.** Tocar una nota en el listado la abre para leerla (`/notas/:id`, `Nota.tsx`); editarla es el lápiz de la tarjeta, que va derecho al editor (`/notas/:id/editar` y `/notas/nueva`, `EditarNota.tsx`). Abrir directo en el editor deja sin forma de simplemente leer una nota, que es lo que uno hace la mayor parte de las veces, y **el atajo está en el listado justamente para no tener que entrar a la nota para editarla**. Por eso la pantalla de lectura no tiene botón de editar: sería el camino largo al mismo lado.
 
-El reparto entre las dos es que **cada pantalla tenga un solo trabajo**: archivar y borrar viven en la de lectura —son acciones sobre la nota, no sobre el texto— y el editor solo escribe. En la de lectura los tags son links al listado filtrado: es el camino corto de una nota a las otras que hablan de lo mismo.
+Eso obliga a que la tarjeta tenga dos destinos, y **un `<a>` no puede contener a otro**: el link grande no envuelve el contenido, lo cubre con un `::after` sobre el `<li>` en `relative`, y el lápiz va por encima con `z-10`. Sacarle el `z-10` al lápiz lo deja debajo del `::after` y sus clicks abren la lectura.
+
+El reparto entre las dos pantallas es que **cada una tenga un solo trabajo**: archivar y borrar viven en la de lectura —son acciones sobre la nota, no sobre el texto— y el editor solo escribe. En la de lectura los tags son links al listado filtrado: es el camino corto de una nota a las otras que hablan de lo mismo.
 
 Lo que no es obvio y se rompe si se toca de memoria:
 

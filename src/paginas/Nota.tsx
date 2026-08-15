@@ -1,4 +1,4 @@
-import { Archive, ArrowLeft, Pencil, Trash2 } from 'lucide-react'
+import { Archive, ArrowLeft, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Button } from '@/components/ui/button.tsx'
@@ -35,19 +35,13 @@ export const Nota = () => {
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <Button asChild variant="ghost" size="icon" aria-label="Volver a las notas">
-          <Link to="/notas">
-            <ArrowLeft aria-hidden />
-          </Link>
-        </Button>
-
-        <Button asChild variant="ghost" size="icon" aria-label="Editar la nota">
-          <Link to={`/notas/${id}/editar`}>
-            <Pencil aria-hidden />
-          </Link>
-        </Button>
-      </div>
+      {/* A editar se entra desde el lápiz del listado, no desde acá: esta
+          pantalla es para leer. */}
+      <Button asChild variant="ghost" size="icon" aria-label="Volver a las notas">
+        <Link to="/notas">
+          <ArrowLeft aria-hidden />
+        </Link>
+      </Button>
 
       <div className="space-y-2">
         <h1 className="font-medium text-xl">{tituloVisible(titulo)}</h1>
