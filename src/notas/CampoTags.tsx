@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { type KeyboardEvent, useId, useState } from 'react'
+import { type ChangeEvent, type KeyboardEvent, useId, useState } from 'react'
 import { Input } from '@/components/ui/input.tsx'
 import { colorPorNombre } from '@/dominio/colores.ts'
 import { cn } from '@/lib/utils.ts'
@@ -27,10 +27,22 @@ export const CampoTags = ({
   const [texto, setTexto] = useState('')
   const idLista = useId()
 
-  const confirmar = () => {
-    const nuevos = separarTags(texto)
+  const confirmar = (valor = texto) => {
+    const nuevos = separarTags(valor)
     if (nuevos.length > 0) onCambiar(agregarTags(tags, nuevos))
     setTexto('')
+  }
+
+  const alEscribir = (evento: ChangeEvent<HTMLInputElement>) => {
+    // Elegir del desplegable reemplaza el texto entero de una sola vez, y ahí el
+    // tag ya está elegido: pedir un Enter más sería un paso de más sobre algo
+    // que el usuario ya decidió. Escribir a mano no dispara este `inputType`.
+    if ((evento.nativeEvent as InputEvent).inputType === 'insertReplacementText') {
+      confirmar(evento.target.value)
+      return
+    }
+
+    setTexto(evento.target.value)
   }
 
   const alTeclear = (evento: KeyboardEvent<HTMLInputElement>) => {
@@ -77,22 +89,27 @@ export const CampoTags = ({
 
       <Input
         value={texto}
-        onChange={(evento) => setTexto(evento.target.value)}
+        onChange={alEscribir}
         onKeyDown={alTeclear}
         // Sin esto, escribir un tag y salir del campo lo pierde en silencio.
-        onBlur={confirmar}
+        onBlur={() => confirmar()}
         disabled={lleno}
         maxLength={LIMITES.tag}
-        list={idLista}
+        // Sin opciones no se ofrece la lista: el navegador dibuja igual la
+        // flecha del desplegable, y una flecha que no despliega nada hace
+        // pensar que algo se rompió. En la primera nota no hay ningún tag.
+        list={disponibles.length > 0 ? idLista : undefined}
         placeholder={lleno ? `Máximo ${LIMITES.tagsPorNota} tags` : 'Agregar un tag y Enter…'}
         aria-label="Tags de la nota"
       />
 
-      <datalist id={idLista}>
-        {disponibles.map((nombre) => (
-          <option key={nombre} value={nombre} />
-        ))}
-      </datalist>
+      {disponibles.length > 0 && (
+        <datalist id={idLista}>
+          {disponibles.map((nombre) => (
+            <option key={nombre} value={nombre} />
+          ))}
+        </datalist>
+      )}
     </div>
   )
 }
