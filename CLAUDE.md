@@ -20,9 +20,9 @@ Vive en `../documentacion/` (fuera de este repo). **`stack.md` es la fuente de v
 
 El contrato con el backend está en `../api/README.md`.
 
-Estado actual: **etapa 1** (pomodoro) construida: el timer completo con configuración, encadenado, aviso sonoro y persistencia, sobre el shell de la etapa 0. Sigue sin haber una sola llamada a la API fuera del login. La etapa 1 se cierra cuando se deja de buscar el pomodoro en YouTube, y eso lo dice el uso, no el código.
+Estado actual: **etapa 2** (notas) construida sobre la 1 (pomodoro) y el shell de la 0. Es la primera que habla con la API más allá del login. Las dos etapas se cierran por uso y no por código: la 1 cuando se deja de buscar el pomodoro en YouTube, la 2 cuando se deja de abrir la app de notas.
 
-La siguiente es la etapa 2 (notas), que es la primera que toca el backend.
+La siguiente es la etapa 3 (finanzas). **HU-N7 —vincular una nota a otras entidades— no es deuda de la etapa 2**: está diferida a la 5 junto con la tabla `link` (`plan-de-implementacion.md` §3).
 
 ## Comandos
 
@@ -53,9 +53,9 @@ Los módulos se distinguen **por ícono, no por color** (`sistema-de-diseno.md` 
 
 `shadcn/ui` se copia al repo a mano. **El CLI no se usa:** su `init` obliga a elegir un preset y todos traen tema propio y Geist como webfont, que el sistema de diseño prohíbe y que además reescribiría `index.css`. Copiar los tres archivos que hacen falta (`components.json`, `src/lib/utils.ts`, el componente) es exactamente lo que el CLI hace.
 
-`src/components/ui/button.tsx` tiene **dos tamaños y los dos miden 44px de alto**: no hay variante chica, porque el mínimo de área táctil aplica a todo lo que se toca. Tiene tres variantes porque son las tres que se usan; `destructive`, `secondary` y `link` se agregan cuando aparezca la pantalla que las pida.
+`src/components/ui/button.tsx` tiene **dos tamaños y los dos miden 44px de alto**: no hay variante chica, porque el mínimo de área táctil aplica a todo lo que se toca. Las variantes se agregan cuando aparece la pantalla que las pide: `destructive` entró con el borrado de notas, y `secondary` y `link` siguen sin usarse.
 
-`src/components/ui/input.tsx` es el único lugar donde se define cómo se ve un campo: `text-base` (nunca `text-sm`), 44px de alto, borde `input` y el anillo de foco. El borde de error sale de `aria-invalid`, así que el formulario pone el atributo y no una clase.
+`src/components/ui/input.tsx` es el único lugar donde se define cómo se ve un campo: `text-base` (nunca `text-sm`), 44px de alto, borde `input` y el anillo de foco. El borde de error sale de `aria-invalid`, así que el formulario pone el atributo y no una clase. `textarea.tsx` es el mismo campo con alto mínimo en vez de fijo y sin tirador de resize: en `md:` el editor de notas y su preview van lado a lado y tienen que medir igual.
 
 ## Alias `@/`
 
@@ -80,6 +80,22 @@ Cinco cosas que no son obvias y que se rompen si se tocan de memoria:
 - **El aviso sonoro (RF-P5) se sintetiza con la Web Audio API**, sin archivo de audio. `prepararAviso()` se llama desde el click de "Iniciar" y no al terminar el ciclo: los navegadores solo dejan crear o reanudar un `AudioContext` dentro de un gesto del usuario. La consecuencia es que después de un refresh, el aviso no suena hasta que se vuelva a tocar un botón.
 
 `<ProveedorPomodoro>` se monta en `App.tsx` **por encima de `<Routes>`**, no en la pantalla: el timer tiene que seguir corriendo al navegar a otro módulo y la home va a mostrar su estado (RF-H3, etapa 5). Como `children` viene de afuera y no cambia de referencia, el latido redibuja solo a quien consume el contexto, no al árbol de rutas entero.
+
+## Notas (`src/notas/`)
+
+`notas.ts` es dominio puro —los esquemas Zod copiados de `api/README.md`, los límites y las funciones de formato—; `consultas.ts` tiene todo lo que habla con la API; el resto son vistas. Las dos pantallas viven en `src/paginas/` (`Notas.tsx` y `Nota.tsx`), como el resto.
+
+Lo que no es obvio y se rompe si se toca de memoria:
+
+- **No hay botón de guardar.** El autoguardado sale a los 1000 ms de la última tecla, y `Nota.tsx` mantiene tres piezas de estado para que eso no pierda nada: `guardado` (lo último que la API confirmó, contra lo que se compara para saber si hay cambios), `id` (la nota que se está editando) y `cargado` (qué nota tiene cargada la pantalla). Si el guardado falla, `guardado` **no** se mueve: lo que está en pantalla sigue contando como sin guardar y el próximo tecleo lo reintenta solo.
+- **`id` y `cargado` son refs y no estado, y las dos hacen falta.** Una nota nueva se crea recién en el primer guardado y después se hace `navigate(replace)`: entre el `POST` y el cambio de URL, `id` es lo que evita que la tecla siguiente cree una segunda nota, y `cargado` lo que evita que la respuesta pise lo que se siguió escribiendo. Entrar a `/notas/nueva` y salir sin escribir no deja nada.
+- **Los debounces dependen de referencias estables.** El efecto del autoguardado usa `crear.mutate` / `guardar.mutate` —que TanStack Query memoiza— y no los objetos que los contienen, que cambian en cada render; el `Buscador` guarda su callback en un ref por lo mismo. Con el objeto en las dependencias, cada render cancela el temporizador y lo reinicia, y **no se guarda ni se busca nunca**.
+- **Los filtros del listado viven en la URL** (`?q=&tag=&archivadas=`), no en un `useState`: es lo que hace que el botón atrás del celular deshaga una búsqueda en vez de salir del módulo.
+- **Los tags y el archivado no esperan al debounce**: son acciones explícitas y guardan al toque.
+- El color de un tag **nunca se elige**: sale de `colorPorNombre()`, el mismo hash que corre el backend, así que el chip ya se ve del color definitivo antes de guardarse. El chip es un punto de color más el nombre en `foreground` — el color de etiqueta no pinta texto.
+- **Borrar confirma en el lugar**, con estado local, y no en un modal: un diálogo traería `@radix-ui/react-dialog` y una pregunta de dos opciones no pasa las cuatro preguntas de `stack.md` §7.
+- El preview de Markdown se estila con la clase `.markdown` de `index.css` y no con utilidades, porque el HTML lo genera `react-markdown` y no hay dónde colgarle clases. **No se instaló `@tailwindcss/typography`**: son treinta líneas de CSS propio y el plugin además trae su propia paleta de grises.
+- El `end` de los `NavLink` de `Navegacion.tsx` es `end={ruta === '/'}` y no `end` a secas: solo la home lo necesita, y con `end` en todos el ítem "Notas" quedaría apagado en `/notas/7`.
 
 ## Sesión y llamadas a la API
 

@@ -10,9 +10,9 @@ import { cn } from '@/lib/utils.ts'
  *   área táctil aplica a todo lo que se toca, y esta app se usa en el celular.
  * - El anillo de foco es el de `sistema-de-diseno.md` §4 y va en la base, no
  *   en cada variante: el foco es siempre visible.
- * - Solo hay tres variantes porque son las tres que se usan hoy. Las que faltan
- *   (`destructive`, `secondary`, `link`) se agregan cuando aparezca la pantalla
- *   que las pide, no antes.
+ * - Las variantes se agregan cuando aparece la pantalla que las pide, no antes.
+ *   `destructive` entró con el borrado de notas (RF-N1); `secondary` y `link`
+ *   siguen sin usarse.
  */
 const variantesDeBoton = cva(
   'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
@@ -20,6 +20,7 @@ const variantesDeBoton = cva(
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         outline: 'border border-input hover:bg-accent hover:text-accent-foreground',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
       },

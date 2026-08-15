@@ -33,7 +33,9 @@ export const Navegacion = () => (
         <NavLink
           key={ruta}
           to={ruta}
-          end
+          // Solo la home lo necesita: sin esto quedaría activa en toda ruta. Los
+          // demás tienen que seguir activos en sus subrutas (/notas/7).
+          end={ruta === '/'}
           className={({ isActive }) =>
             cn(
               'flex min-h-11 flex-1 flex-col items-center justify-center gap-1 py-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
@@ -56,7 +58,7 @@ export const Navegacion = () => (
           <NavLink
             key={ruta}
             to={ruta}
-            end
+            end={ruta === '/'}
             className={({ isActive }) =>
               cn(
                 'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',

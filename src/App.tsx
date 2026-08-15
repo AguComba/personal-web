@@ -4,6 +4,8 @@ import { Layout } from '@/layout/Layout.tsx'
 import { EnConstruccion } from '@/paginas/EnConstruccion.tsx'
 import { Inicio } from '@/paginas/Inicio.tsx'
 import { NoEncontrada } from '@/paginas/NoEncontrada.tsx'
+import { Nota } from '@/paginas/Nota.tsx'
+import { Notas } from '@/paginas/Notas.tsx'
 import { Pomodoro } from '@/paginas/Pomodoro.tsx'
 import { ProveedorPomodoro } from '@/pomodoro/Proveedor.tsx'
 
@@ -26,7 +28,12 @@ const App = () => (
         <Route element={<Layout />}>
           <Route path="/" element={<Inicio />} />
           <Route path="/pomodoro" element={<Pomodoro />} />
-          <Route path="/notas" element={<EnConstruccion />} />
+          <Route path="/notas" element={<Notas />} />
+          {/* `/notas/nueva` va antes que `/notas/:id` para leerse en orden, pero
+              el que gana no es el primero: react-router prefiere el segmento
+              estático al dinámico sin importar en qué orden estén. */}
+          <Route path="/notas/nueva" element={<Nota />} />
+          <Route path="/notas/:id" element={<Nota />} />
           <Route path="/finanzas" element={<EnConstruccion />} />
           <Route path="/tareas" element={<EnConstruccion />} />
           <Route path="*" element={<NoEncontrada />} />
