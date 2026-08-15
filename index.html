@@ -3,6 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- iOS ignora los íconos del manifest para la pantalla de inicio y no
+         admite transparencia: este PNG va a sangre y opaco. -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- El color de la barra del navegador al instalar la PWA. Son los dos
          valores de `background` del sistema de diseño (zinc-50 y zinc-950).

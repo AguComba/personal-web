@@ -12,8 +12,10 @@ COPY package.json pnpm-lock.yaml ./
 # Sin --prod: vite, tailwind y typescript son devDependencies.
 RUN pnpm install --frozen-lockfile
 
-# Los tres tsconfig: `pnpm build` corre `tsc -b`, que sigue las referencias.
-COPY tsconfig.json tsconfig.app.json tsconfig.node.json vite.config.ts index.html ./
+# Los cuatro tsconfig: `pnpm build` corre `tsc -b`, que sigue las referencias.
+# Si falta uno acá, el build rompe adentro de la imagen y no en local.
+COPY tsconfig.json tsconfig.app.json tsconfig.node.json tsconfig.worker.json ./
+COPY vite.config.ts index.html ./
 COPY public ./public
 COPY src ./src
 

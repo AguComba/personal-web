@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- La misma marca del favicon, pero a sangre y sin `rx`: un ícono maskable
+       lo recorta el sistema con la forma que quiera (círculo, squircle, gota),
+       así que las esquinas redondeadas propias sobran y el fondo tiene que
+       llegar al borde o quedan transparencias al recortar.
+
+       La marca ocupa el 51% central: su esquina más lejana cae a 11.6 del
+       centro y la zona segura del formato es un radio de 12.8 (el 40% del
+       lado). Entra, y por eso no hace falta reescalarla.
+
+       Este archivo también es la fuente del apple-touch-icon, que tampoco
+       admite transparencia.
+
+       Vive fuera de public/ porque es fuente de build y no un archivo servido:
+       lo que se sirve son los PNG, que están commiteados. Para regenerarlos
+       (desde web/, una sola vez, sin agregar dependencias):
+
+         rsvg-convert -w 192 -h 192 public/favicon.svg     -o public/pwa-192.png
+         rsvg-convert -w 512 -h 512 public/favicon.svg     -o public/pwa-512.png
+         rsvg-convert -w 512 -h 512 iconos/pwa-maskable.svg -o public/pwa-maskable-512.png
+         rsvg-convert -w 180 -h 180 iconos/pwa-maskable.svg -o public/apple-touch-icon.png
+  -->
+  <rect width="32" height="32" fill="#4f46e5" />
+  <g stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".45">
+    <path d="M11 11h10M11 21h10M11 11v10M21 11v10M11 11l10 10" />
+  </g>
+  <g fill="#ffffff">
+    <circle cx="11" cy="11" r="3.2" />
+    <circle cx="21" cy="11" r="3.2" />
+    <circle cx="11" cy="21" r="3.2" />
+    <circle cx="21" cy="21" r="3.2" />
+  </g>
+</svg>

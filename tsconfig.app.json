@@ -29,5 +29,8 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  /* El service worker se compila aparte, en tsconfig.worker.json: necesita la
+     lib `webworker`, que no convive con la lib `dom` de acá. */
+  "exclude": ["src/sw.ts"]
 }
