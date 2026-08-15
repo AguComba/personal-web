@@ -33,23 +33,33 @@ const Item = ({ nota }: { nota: NotaEnLista }) => {
 
         {extracto && <p className="line-clamp-2 text-muted-foreground text-sm">{extracto}</p>}
 
-        <div className="flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
-          <time dateTime={nota.modificadaEn} title={nota.modificadaEn}>
+        {/* Los tags arrancan pegados al margen, alineados con el título y el
+            extracto, y la fecha se va al otro extremo. El `muted` va en cada
+            metadato y no en esta fila: el texto de un chip va en `foreground`
+            (sistema-de-diseno.md §4) y heredarlo lo apagaría. */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Buscando aparecen también las archivadas (RF-N6), así que hay que
+                poder distinguirlas de un vistazo. Ícono y texto, no un color. */}
+            {nota.archivada && (
+              <span className="inline-flex items-center gap-1 text-muted-foreground text-xs">
+                <Archive className="size-3.5" aria-hidden />
+                Archivada
+              </span>
+            )}
+
+            {nota.tags.map(({ id, nombre, color }) => (
+              <Chip key={id} nombre={nombre} color={color} />
+            ))}
+          </div>
+
+          <time
+            dateTime={nota.modificadaEn}
+            title={nota.modificadaEn}
+            className="shrink-0 text-muted-foreground text-xs"
+          >
             {fechaCorta(nota.modificadaEn)}
           </time>
-
-          {/* Buscando aparecen también las archivadas (RF-N6), así que hay que
-              poder distinguirlas de un vistazo. Ícono y texto, no un color. */}
-          {nota.archivada && (
-            <span className="inline-flex items-center gap-1">
-              <Archive className="size-3.5" aria-hidden />
-              Archivada
-            </span>
-          )}
-
-          {nota.tags.map(({ id, nombre, color }) => (
-            <Chip key={id} nombre={nombre} color={color} />
-          ))}
         </div>
       </div>
 
