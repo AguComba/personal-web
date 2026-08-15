@@ -1,31 +1,28 @@
 import { Route, Routes } from 'react-router'
 import { Sesion } from '@/auth/Sesion.tsx'
-import { useLogout } from '@/auth/sesion.ts'
+import { Layout } from '@/layout/Layout.tsx'
+import { EnConstruccion } from '@/paginas/EnConstruccion.tsx'
+import { Inicio } from '@/paginas/Inicio.tsx'
+import { NoEncontrada } from '@/paginas/NoEncontrada.tsx'
 
-const Home = () => {
-  const logout = useLogout()
-
-  return (
-    <main className="grid min-h-dvh place-items-center gap-4 bg-background text-foreground">
-      <p className="text-muted-foreground text-sm tracking-wide">personal-web</p>
-
-      {/* Provisional: se va a la barra de navegación cuando haya una. */}
-      <button
-        type="button"
-        onClick={() => logout.mutate()}
-        disabled={logout.isPending}
-        className="min-h-11 rounded-md border border-input px-3 py-2 text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50"
-      >
-        Cerrar sesión
-      </button>
-    </main>
-  )
-}
-
+/**
+ * `<Sesion>` queda por fuera de `<Routes>`: es la puerta de toda la app y no
+ * una ruta. Por eso no hay `/login` y la URL en la que estabas se conserva.
+ *
+ * Los cuatro módulos ya son rutas reales con un placeholder. Cada etapa
+ * reemplaza un solo `element` de esta lista.
+ */
 const App = () => (
   <Sesion>
     <Routes>
-      <Route path="/" element={<Home />} />
+      <Route element={<Layout />}>
+        <Route path="/" element={<Inicio />} />
+        <Route path="/pomodoro" element={<EnConstruccion />} />
+        <Route path="/notas" element={<EnConstruccion />} />
+        <Route path="/finanzas" element={<EnConstruccion />} />
+        <Route path="/tareas" element={<EnConstruccion />} />
+        <Route path="*" element={<NoEncontrada />} />
+      </Route>
     </Routes>
   </Sesion>
 )

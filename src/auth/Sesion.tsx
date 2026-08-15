@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Button } from '@/components/ui/button.tsx'
 import { Login } from './Login.tsx'
 import { useSesion } from './sesion.ts'
 
@@ -30,13 +31,9 @@ export const Sesion = ({ children }: { children: ReactNode }) => {
     return (
       <Centrado>
         <p className="text-sm">{sesion.error.message}</p>
-        <button
-          type="button"
-          onClick={() => sesion.refetch()}
-          className="min-h-11 rounded-md border border-input px-3 py-2 text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        >
+        <Button type="button" variant="outline" onClick={() => sesion.refetch()}>
           Reintentar
-        </button>
+        </Button>
       </Centrado>
     )
   }

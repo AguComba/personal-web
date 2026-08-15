@@ -1,5 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { ErrorApi } from '@/api/cliente.ts'
+import { Button } from '@/components/ui/button.tsx'
 import { useLogin } from './sesion.ts'
 
 type Campos = { password: string }
@@ -52,14 +53,9 @@ export const Login = () => {
           </p>
         )}
 
-        <button
-          type="submit"
-          disabled={login.isPending}
-          // min-h-11 son los 44px de área táctil mínima.
-          className="min-h-11 w-full rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground text-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50"
-        >
+        <Button type="submit" disabled={login.isPending} className="w-full">
           {login.isPending ? 'Entrando…' : 'Entrar'}
-        </button>
+        </Button>
       </form>
     </main>
   )

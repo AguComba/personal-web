@@ -20,7 +20,7 @@ Vive en `../documentacion/` (fuera de este repo). **`stack.md` es la fuente de v
 
 El contrato con el backend está en `../api/README.md`.
 
-Estado actual: **etapa 0** (esqueleto). Una sola ruta con una pantalla vacía, detrás del login. La etapa 1 es el pomodoro, que es puro cliente y no depende de la API.
+Estado actual: **etapa 0** (esqueleto), completa: el shell con su navegación, la home vacía y los cuatro módulos como placeholder, todo detrás del login. La etapa 1 es el pomodoro, que es puro cliente y no depende de la API.
 
 ## Comandos
 
@@ -34,6 +34,24 @@ pnpm format     # biome check --write .
 ```
 
 Node 24 y pnpm 11, fijados en `mise.toml` y `.nvmrc`. **No hay tests configurados en este repo**: los tests unitarios del proyecto viven en `api/`, sobre lógica de finanzas y fechas (alcance §6).
+
+## Layout y rutas
+
+El shell es `src/layout/Layout.tsx`, montado como **layout route** en `App.tsx`: las pantallas van en su `<Outlet />`, así la barra no se vuelve a montar al navegar — lo que importa desde la etapa 1, porque el timer del pomodoro tiene que sobrevivir a la navegación (RF-P6).
+
+- **`src/layout/modulos.ts` es la fuente única de los destinos.** De ahí salen los ítems de la barra y el texto del placeholder, que se busca por `ruta`. Agregar un módulo es agregar una fila; no hay una segunda lista que sincronizar.
+- **Los cuatro módulos ya son rutas reales con un placeholder**, no ítems deshabilitados. Es lo que permite probar que el `try_files … /index.html` de `nginx.conf` devuelve el HTML al entrar directo a `/notas` desde el celular. **Cada etapa reemplaza un solo `element` en `App.tsx`** y `EnConstruccion.tsx` no se toca.
+- La navegación es **barra inferior en celular y rail lateral en `md:`**. Abajo y no arriba porque P4 pide toda acción frecuente en ≤ 2 taps y ahí llega el pulgar. La barra lleva `pb-[env(safe-area-inset-bottom)]` — sin eso el indicador del iPhone le queda encima.
+- **El logout vive en `src/layout/Salir.tsx`**, en el encabezado en celular y al pie del rail en desktop. Ya no está suelto en la home.
+- El 404 es del cliente: nginx nunca devuelve uno propio, porque el fallback de SPA manda cualquier ruta al `index.html`.
+
+Los módulos se distinguen **por ícono, no por color** (`sistema-de-diseno.md` §4): ningún ítem de la barra lleva color propio, solo activo (`primary`) o inactivo (`muted-foreground`).
+
+## Componentes
+
+`shadcn/ui` se copia al repo a mano. **El CLI no se usa:** su `init` obliga a elegir un preset y todos traen tema propio y Geist como webfont, que el sistema de diseño prohíbe y que además reescribiría `index.css`. Copiar los tres archivos que hacen falta (`components.json`, `src/lib/utils.ts`, el componente) es exactamente lo que el CLI hace.
+
+`src/components/ui/button.tsx` tiene **dos tamaños y los dos miden 44px de alto**: no hay variante chica, porque el mínimo de área táctil aplica a todo lo que se toca. Tiene tres variantes porque son las tres que se usan; `destructive`, `secondary` y `link` se agregan cuando aparezca la pantalla que las pida.
 
 ## Alias `@/`
 
@@ -87,13 +105,21 @@ Todo está en `../documentacion/sistema-de-diseno.md`; los valores viven en `src
 
 ## PWA
 
-`vite-plugin-pwa` con manifest, íconos y un **service worker pass-through que no cachea nada**:
+`vite-plugin-pwa` en `vite.config.ts`, con manifest, íconos y un **service worker pass-through que no cachea nada** (`src/sw.ts`):
 
 ```js
 self.addEventListener('fetch', () => {})
 ```
 
 Existe solo porque Chrome en Android exige un SW con handler de `fetch` para ofrecer la instalación. **El funcionamiento offline está fuera de alcance** (alcance §6): no hay estrategia de cache ni nada que invalidar en cada deploy.
+
+Tres cosas que se rompen si se tocan sin saber:
+
+- **`injectManifest: { injectionPoint: undefined }`.** Es lo que hace que workbox no exija que el SW referencie `self.__WB_MANIFEST`. Sacarlo mete un precache que nadie quiere. Con esto, el `dist/sw.js` son 38 bytes y no tiene una línea de workbox.
+- **`src/sw.ts` se compila con `tsconfig.worker.json`, no con el de la app**, y está en el `exclude` de `tsconfig.app.json`: las libs `webworker` y `dom` declaran dos `self` incompatibles. Ese tsconfig **también tiene que estar en el `COPY` del `Dockerfile`** o el build rompe adentro de la imagen y no en local.
+- **Los íconos son PNG commiteados**, generados una sola vez con `rsvg-convert` (los comandos están en `iconos/pwa-maskable.svg`). El maskable tiene fuente propia y no es un resize del favicon: el sistema lo recorta con su forma, así que va a sangre y sin esquinas redondeadas. `iconos/` está fuera de `public/` porque es fuente de build y no algo que se sirva.
+
+**No se instala en Android sobre HTTP plano**, y no es un bug: un service worker solo se registra en contexto seguro, y la IP de LAN o de la tailnet (RNF-S4) no lo es. En iOS sí instala, porque "Agregar a inicio" no exige SW. Ver `stack.md` §3.
 
 ## Dependencias
 
