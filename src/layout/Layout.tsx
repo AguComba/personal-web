@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router'
+import { Flotante } from '@/pomodoro/Flotante.tsx'
 import { Navegacion } from './Navegacion.tsx'
 import { Salir } from './Salir.tsx'
 
@@ -7,6 +8,10 @@ import { Salir } from './Salir.tsx'
  * así que las pantallas se montan en el `<Outlet />` y la barra no se vuelve a
  * montar al navegar — lo que importa desde la etapa 1, porque el timer del
  * pomodoro tiene que seguir corriendo mientras se navega (RF-P6).
+ *
+ * `<Flotante>` vive acá y no en `<Pomodoro>` por la misma razón: tiene que
+ * verse en cualquier otro módulo, y se esconde solo cuando la ruta ya es
+ * `/pomodoro`.
  *
  * Queda por dentro de `<Sesion>`: sin sesión no se llega hasta acá.
  */
@@ -18,6 +23,8 @@ export const Layout = () => (
       <p className="font-medium text-lg">personal</p>
       <Salir />
     </header>
+
+    <Flotante />
 
     <Navegacion />
 
