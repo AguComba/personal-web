@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router'
 import { Sesion } from '@/auth/Sesion.tsx'
 import { Layout } from '@/layout/Layout.tsx'
+import { EditarNota } from '@/paginas/EditarNota.tsx'
 import { EnConstruccion } from '@/paginas/EnConstruccion.tsx'
 import { Inicio } from '@/paginas/Inicio.tsx'
 import { NoEncontrada } from '@/paginas/NoEncontrada.tsx'
@@ -29,11 +30,14 @@ const App = () => (
           <Route path="/" element={<Inicio />} />
           <Route path="/pomodoro" element={<Pomodoro />} />
           <Route path="/notas" element={<Notas />} />
-          {/* `/notas/nueva` va antes que `/notas/:id` para leerse en orden, pero
-              el que gana no es el primero: react-router prefiere el segmento
-              estático al dinámico sin importar en qué orden estén. */}
-          <Route path="/notas/nueva" element={<Nota />} />
+          {/* Tocar una nota la abre para leerla; editarla es un paso aparte, y
+              por eso son dos rutas. `/notas/nueva` va antes que `/notas/:id`
+              para leerse en orden, pero el que gana no es el primero:
+              react-router prefiere el segmento estático al dinámico sin importar
+              en qué orden estén. */}
+          <Route path="/notas/nueva" element={<EditarNota />} />
           <Route path="/notas/:id" element={<Nota />} />
+          <Route path="/notas/:id/editar" element={<EditarNota />} />
           <Route path="/finanzas" element={<EnConstruccion />} />
           <Route path="/tareas" element={<EnConstruccion />} />
           <Route path="*" element={<NoEncontrada />} />

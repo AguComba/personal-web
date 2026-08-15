@@ -83,15 +83,19 @@ Cinco cosas que no son obvias y que se rompen si se tocan de memoria:
 
 ## Notas (`src/notas/`)
 
-`notas.ts` es dominio puro —los esquemas Zod copiados de `api/README.md`, los límites y las funciones de formato—; `consultas.ts` tiene todo lo que habla con la API; el resto son vistas. Las dos pantallas viven en `src/paginas/` (`Notas.tsx` y `Nota.tsx`), como el resto.
+`notas.ts` es dominio puro —los esquemas Zod copiados de `api/README.md`, los límites y las funciones de formato—; `consultas.ts` tiene todo lo que habla con la API; el resto son vistas. Las pantallas viven en `src/paginas/`, como el resto.
+
+**Leer y editar son dos pantallas, no una.** Tocar una nota en el listado la abre para leerla (`/notas/:id`, `Nota.tsx`) y editarla es un paso aparte detrás del lápiz de arriba (`/notas/:id/editar` y `/notas/nueva`, `EditarNota.tsx`). Abrir directo en el editor deja sin forma de simplemente leer una nota, que es lo que uno hace la mayor parte de las veces.
+
+El reparto entre las dos es que **cada pantalla tenga un solo trabajo**: archivar y borrar viven en la de lectura —son acciones sobre la nota, no sobre el texto— y el editor solo escribe. En la de lectura los tags son links al listado filtrado: es el camino corto de una nota a las otras que hablan de lo mismo.
 
 Lo que no es obvio y se rompe si se toca de memoria:
 
-- **No hay botón de guardar.** El autoguardado sale a los 1000 ms de la última tecla, y `Nota.tsx` mantiene tres piezas de estado para que eso no pierda nada: `guardado` (lo último que la API confirmó, contra lo que se compara para saber si hay cambios), `id` (la nota que se está editando) y `cargado` (qué nota tiene cargada la pantalla). Si el guardado falla, `guardado` **no** se mueve: lo que está en pantalla sigue contando como sin guardar y el próximo tecleo lo reintenta solo.
+- **No hay botón de guardar.** El autoguardado sale a los 1000 ms de la última tecla, y `EditarNota.tsx` mantiene tres piezas de estado para que eso no pierda nada: `guardado` (lo último que la API confirmó, contra lo que se compara para saber si hay cambios), `id` (la nota que se está editando) y `cargado` (qué nota tiene cargada la pantalla). Si el guardado falla, `guardado` **no** se mueve: lo que está en pantalla sigue contando como sin guardar y el próximo tecleo lo reintenta solo.
 - **`id` y `cargado` son refs y no estado, y las dos hacen falta.** Una nota nueva se crea recién en el primer guardado y después se hace `navigate(replace)`: entre el `POST` y el cambio de URL, `id` es lo que evita que la tecla siguiente cree una segunda nota, y `cargado` lo que evita que la respuesta pise lo que se siguió escribiendo. Entrar a `/notas/nueva` y salir sin escribir no deja nada.
 - **Los debounces dependen de referencias estables.** El efecto del autoguardado usa `crear.mutate` / `guardar.mutate` —que TanStack Query memoiza— y no los objetos que los contienen, que cambian en cada render; el `Buscador` guarda su callback en un ref por lo mismo. Con el objeto en las dependencias, cada render cancela el temporizador y lo reinicia, y **no se guarda ni se busca nunca**.
 - **Los filtros del listado viven en la URL** (`?q=&tag=&archivadas=`), no en un `useState`: es lo que hace que el botón atrás del celular deshaga una búsqueda en vez de salir del módulo.
-- **Los tags y el archivado no esperan al debounce**: son acciones explícitas y guardan al toque.
+- **Los tags no esperan al debounce**: son una acción explícita y guardan al toque.
 - El color de un tag **nunca se elige**: sale de `colorPorNombre()`, el mismo hash que corre el backend, así que el chip ya se ve del color definitivo antes de guardarse. El chip es un punto de color más el nombre en `foreground` — el color de etiqueta no pinta texto.
 - **Borrar confirma en el lugar**, con estado local, y no en un modal: un diálogo traería `@radix-ui/react-dialog` y una pregunta de dos opciones no pasa las cuatro preguntas de `stack.md` §7.
 - El preview de Markdown se estila con la clase `.markdown` de `index.css` y no con utilidades, porque el HTML lo genera `react-markdown` y no hay dónde colgarle clases. **No se instaló `@tailwindcss/typography`**: son treinta líneas de CSS propio y el plugin además trae su propia paleta de grises.
