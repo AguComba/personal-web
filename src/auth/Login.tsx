@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { ErrorApi } from '@/api/cliente.ts'
 import { Button } from '@/components/ui/button.tsx'
+import { Input } from '@/components/ui/input.tsx'
 import { useLogin } from './sesion.ts'
 
 type Campos = { password: string }
@@ -35,16 +36,15 @@ export const Login = () => {
           <p className="text-muted-foreground text-sm">Entrá con tu contraseña.</p>
         </div>
 
-        <input
+        <Input
           {...register('password', { required: 'Escribí la contraseña.' })}
           type="password"
           autoComplete="current-password"
-          // biome-ignore lint/a11y/noAutofocus: es el único campo de la pantalla
+          // Es el único campo de la pantalla, así que enfocarlo no le roba el
+          // foco a nada.
           autoFocus
           aria-label="Contraseña"
           aria-invalid={mensaje !== null && mensaje !== undefined}
-          // text-base y no text-sm: abajo de 16px iOS hace zoom al enfocar el input.
-          className="w-full rounded-md border border-input bg-card px-3 py-2 text-base aria-invalid:border-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         />
 
         {mensaje && (

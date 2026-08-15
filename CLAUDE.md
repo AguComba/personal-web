@@ -20,7 +20,9 @@ Vive en `../documentacion/` (fuera de este repo). **`stack.md` es la fuente de v
 
 El contrato con el backend está en `../api/README.md`.
 
-Estado actual: **etapa 0** (esqueleto), completa: el shell con su navegación, la home vacía y los cuatro módulos como placeholder, todo detrás del login. La etapa 1 es el pomodoro, que es puro cliente y no depende de la API.
+Estado actual: **etapa 1** (pomodoro) construida: el timer completo con configuración, encadenado, aviso sonoro y persistencia, sobre el shell de la etapa 0. Sigue sin haber una sola llamada a la API fuera del login. La etapa 1 se cierra cuando se deja de buscar el pomodoro en YouTube, y eso lo dice el uso, no el código.
+
+La siguiente es la etapa 2 (notas), que es la primera que toca el backend.
 
 ## Comandos
 
@@ -53,6 +55,8 @@ Los módulos se distinguen **por ícono, no por color** (`sistema-de-diseno.md` 
 
 `src/components/ui/button.tsx` tiene **dos tamaños y los dos miden 44px de alto**: no hay variante chica, porque el mínimo de área táctil aplica a todo lo que se toca. Tiene tres variantes porque son las tres que se usan; `destructive`, `secondary` y `link` se agregan cuando aparezca la pantalla que las pida.
 
+`src/components/ui/input.tsx` es el único lugar donde se define cómo se ve un campo: `text-base` (nunca `text-sm`), 44px de alto, borde `input` y el anillo de foco. El borde de error sale de `aria-invalid`, así que el formulario pone el atributo y no una clase.
+
 ## Alias `@/`
 
 Apunta a `src/` y está definido en **dos lugares que hay que mantener sincronizados**: `vite.config.ts` (para el bundler) y `tsconfig.app.json` (para el typecheck). TypeScript 7 eliminó `baseUrl`, así que los `paths` se resuelven relativos al tsconfig.
@@ -61,7 +65,21 @@ Apunta a `src/` y está definido en **dos lugares que hay que mantener sincroniz
 
 **TanStack Query es el único estado global** (el `QueryClientProvider` está en `src/main.tsx`). Para datos del servidor no se usa Redux, Zustand, Jotai ni Context: la cache de Query ya cubre el 95% del estado de esta app.
 
-La única excepción prevista es el **pomodoro** (RF-P6): necesita un Context propio porque su timer tiene que seguir corriendo mientras se navega, y persiste configuración y estado en `localStorage` para sobrevivir a un refresh.
+La única excepción es el **pomodoro** (RF-P6), que tiene Context propio. Ver la sección siguiente.
+
+## Pomodoro (`src/pomodoro/`)
+
+Módulo exclusivamente de cliente: no toca la API ni la base (alcance §5.4). `pomodoro.ts` es dominio puro —tipos, esquemas Zod y el reducer—, y no importa React, no lee `localStorage` y **no llama a `Date.now()`**: el instante entra como dato en la acción. Todo lo que tiene efectos está afuera (`almacenamiento.ts`, `aviso.ts`, `Proveedor.tsx`).
+
+Cinco cosas que no son obvias y que se rompen si se tocan de memoria:
+
+- **Mientras corre, el reloj guarda el instante en que termina la fase (`finEn`), no los milisegundos que faltan.** El intervalo de 250 ms solo redibuja; no cuenta. Es lo que hace que un refresh, un tab congelado en segundo plano o una pantalla apagada no atrasen el timer, y es también lo que hace que RF-P6 sea casi gratis: al volver, el tiempo restante se recalcula contra el reloj del sistema. Un `setInterval` que reste un segundo por tick se atrasa siempre.
+- **La acción `avanzar` lleva el `finEn` que la disparó y el reducer descarta la que no coincide.** Sin eso, el efecto de fin de fase corriendo dos veces —justo lo que hace StrictMode al montar— saltearía una fase.
+- **La sesión termina en el último foco, sin descanso final.** Por eso `repeticiones` se lee como "cuántos focos". Un descanso que no lleva a otro foco no es un descanso, es el final.
+- **Guardar la configuración vuelve la sesión al primer foco**, y se avisa en la pantalla. Dejar una fase de 25 minutos corriendo contra una configuración que ahora dice 15 es un estado que no se puede mostrar sin mentir.
+- **El aviso sonoro (RF-P5) se sintetiza con la Web Audio API**, sin archivo de audio. `prepararAviso()` se llama desde el click de "Iniciar" y no al terminar el ciclo: los navegadores solo dejan crear o reanudar un `AudioContext` dentro de un gesto del usuario. La consecuencia es que después de un refresh, el aviso no suena hasta que se vuelva a tocar un botón.
+
+`<ProveedorPomodoro>` se monta en `App.tsx` **por encima de `<Routes>`**, no en la pantalla: el timer tiene que seguir corriendo al navegar a otro módulo y la home va a mostrar su estado (RF-H3, etapa 5). Como `children` viene de afuera y no cambia de referencia, el latido redibuja solo a quien consume el contexto, no al árbol de rutas entero.
 
 ## Sesión y llamadas a la API
 

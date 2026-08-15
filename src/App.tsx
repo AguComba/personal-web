@@ -4,26 +4,35 @@ import { Layout } from '@/layout/Layout.tsx'
 import { EnConstruccion } from '@/paginas/EnConstruccion.tsx'
 import { Inicio } from '@/paginas/Inicio.tsx'
 import { NoEncontrada } from '@/paginas/NoEncontrada.tsx'
+import { Pomodoro } from '@/paginas/Pomodoro.tsx'
+import { ProveedorPomodoro } from '@/pomodoro/Proveedor.tsx'
 
 /**
  * `<Sesion>` queda por fuera de `<Routes>`: es la puerta de toda la app y no
  * una ruta. Por eso no hay `/login` y la URL en la que estabas se conserva.
  *
- * Los cuatro módulos ya son rutas reales con un placeholder. Cada etapa
- * reemplaza un solo `element` de esta lista.
+ * `<ProveedorPomodoro>` va por encima de las rutas y no en `/pomodoro`, porque
+ * el timer tiene que seguir corriendo mientras se navega (RF-P6) y la home va a
+ * mostrar su estado (RF-H3). Adentro de `<Sesion>` porque no hay nada que
+ * temporizar en la pantalla de login.
+ *
+ * Los módulos que faltan siguen siendo rutas reales con un placeholder. Cada
+ * etapa reemplaza un solo `element` de esta lista.
  */
 const App = () => (
   <Sesion>
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<Inicio />} />
-        <Route path="/pomodoro" element={<EnConstruccion />} />
-        <Route path="/notas" element={<EnConstruccion />} />
-        <Route path="/finanzas" element={<EnConstruccion />} />
-        <Route path="/tareas" element={<EnConstruccion />} />
-        <Route path="*" element={<NoEncontrada />} />
-      </Route>
-    </Routes>
+    <ProveedorPomodoro>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Inicio />} />
+          <Route path="/pomodoro" element={<Pomodoro />} />
+          <Route path="/notas" element={<EnConstruccion />} />
+          <Route path="/finanzas" element={<EnConstruccion />} />
+          <Route path="/tareas" element={<EnConstruccion />} />
+          <Route path="*" element={<NoEncontrada />} />
+        </Route>
+      </Routes>
+    </ProveedorPomodoro>
   </Sesion>
 )
 
