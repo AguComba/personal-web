@@ -45,12 +45,17 @@ const pitido = (contexto: AudioContext, inicio: number, frecuencia: number) => {
   oscilador.stop(inicio + NOTA)
 }
 
+const REPETICIONES = 3
+
 /**
  * Dos notas, y el orden dice qué viene: descendente cuando termina el foco
  * (arranca el descanso) y ascendente cuando termina el descanso (se vuelve a
  * trabajar). Es la misma regla que el color — un estado nunca se distingue por
  * una sola señal (sistema-de-diseno.md D2) — aplicada al oído, que es el único
  * sentido disponible cuando no se está mirando la pantalla.
+ *
+ * El par se repite tres veces: un solo pitido de 0.4s se pierde de fondo
+ * cuando se está enfocado, y ahí es justo cuando más hace falta que se note.
  */
 export const sonarAviso = (faseQueTermina: Fase) => {
   // A una copia local: sin ella TypeScript no puede saber que `audio` sigue
@@ -58,7 +63,8 @@ export const sonarAviso = (faseQueTermina: Fase) => {
   const contexto = audio
   if (contexto?.state !== 'running') return
 
-  const notas = faseQueTermina === 'foco' ? [880, 587] : [587, 880]
+  const par = faseQueTermina === 'foco' ? [880, 587] : [587, 880]
+  const notas = Array.from({ length: REPETICIONES }, () => par).flat()
 
   notas.forEach((nota, indice) => {
     pitido(contexto, contexto.currentTime + indice * (NOTA + 0.02), nota)
