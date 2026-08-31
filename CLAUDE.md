@@ -20,9 +20,9 @@ Vive en `../documentacion/` (fuera de este repo). **`stack.md` es la fuente de v
 
 El contrato con el backend está en `../api/README.md`.
 
-Estado actual: **etapa 2** (notas) construida sobre la 1 (pomodoro) y el shell de la 0. Es la primera que habla con la API más allá del login. Las dos etapas se cierran por uso y no por código: la 1 cuando se deja de buscar el pomodoro en YouTube, la 2 cuando se deja de abrir la app de notas.
+Estado actual: **etapa 3** (finanzas), construida sobre la 2 (notas), la 1 (pomodoro) y el shell de la 0. Las tres se cierran por uso y no por código: la 1 cuando se deja de buscar el pomodoro en YouTube, la 2 cuando se deja de abrir la app de notas, la 3 cuando se deja de abrir la de gastos.
 
-La siguiente es la etapa 3 (finanzas). **HU-N7 —vincular una nota a otras entidades— no es deuda de la etapa 2**: está diferida a la 5 junto con la tabla `link` (`plan-de-implementacion.md` §3).
+La siguiente es la etapa 4 (tareas). **HU-N7 —vincular una nota a otras entidades— no es deuda de la etapa 2**: está diferida a la 5 junto con la tabla `link` (`plan-de-implementacion.md` §3).
 
 ## Comandos
 
@@ -103,6 +103,27 @@ Lo que no es obvio y se rompe si se toca de memoria:
 - **Borrar confirma en el lugar**, con estado local, y no en un modal: un diálogo traería `@radix-ui/react-dialog` y una pregunta de dos opciones no pasa las cuatro preguntas de `stack.md` §7.
 - El preview de Markdown se estila con la clase `.markdown` de `index.css` y no con utilidades, porque el HTML lo genera `react-markdown` y no hay dónde colgarle clases. **No se instaló `@tailwindcss/typography`**: son treinta líneas de CSS propio y el plugin además trae su propia paleta de grises.
 - El `end` de los `NavLink` de `Navegacion.tsx` es `end={ruta === '/'}` y no `end` a secas: solo la home lo necesita, y con `end` en todos el ítem "Notas" quedaría apagado en `/notas/7`.
+
+## Finanzas (`src/finanzas/`)
+
+Mismo reparto que notas: `finanzas.ts` es dominio puro —los esquemas Zod copiados de `api/README.md`, los límites y `signoDe`—, `consultas.ts` habla con la API, el resto son vistas y las pantallas viven en `src/paginas/`. `dinero.ts` es **copia a mano de `api/src/finanzas/dinero.ts`**: el original vive allá porque allá hay tests.
+
+**`/finanzas` es la carga rápida, no un menú.** Es lo que se hace veinte veces por semana y la barra inferior ya lo deja a un tap; un tablero intermedio le costaría un tap a la acción más frecuente, para siempre. El resto del módulo —movimientos, resumen, ajustes— cuelga de ahí y se banca estar a dos.
+
+Lo que no es obvio y se rompe si se toca de memoria:
+
+- **En la carga rápida, el tap sobre la categoría es el submit.** Monto, tap, listo: los dos taps que pide P4. Lo que reemplaza a la confirmación previa es el "Deshacer" que aparece después, que borra el movimiento recién creado — el error se paga solo cuando ocurre, no en cada carga, y encima no hace falta un Toast, que este proyecto no tiene.
+- **El monto va en un `<input inputMode="decimal">`, nunca `type="number"`**: su teclado móvil es inconsistente, acepta exponentes, y `valueAsNumber` devuelve el `float` que RNF-D1 prohíbe. El texto se convierte con `aCentavos`, que es aritmética entera, y `textoDeMonto` es la vuelta para editar.
+- **La fecha es un `<input type="date">` nativo.** Su valor es literalmente `YYYY-MM-DD`, que es lo que guarda la base: entre el campo y la API no hay ninguna conversión ni zona horaria. Y en el celular abre el calendario del sistema.
+- **`fechas.ts` nunca hace `new Date('2026-08-15')`** — eso es medianoche UTC y en Córdoba se formatea como el 14. Una fecha civil se parsea con `parse`; `TZDate` se reserva para lo que sí es un instante, que es "hoy".
+- **El monto del listado va en `foreground`, con su signo, y no de rojo.** En un mes casi todo es egreso: pintar la columna entera lo vuelve ruido. `text-ingreso` y `text-egreso` se gastan en `TotalesDelMes` y en un balance negativo, que es donde el color distingue algo.
+- **La diferencia de la comparativa (RF-F7) no lleva color, lleva flecha.** En una comparativa de egresos "gasté más" es malo, que es al revés de lo que dicen los tokens —verde es ingreso, no "bien"—. Antes que un noveno color con dos significados, un ícono, que además cumple D2 gratis.
+- **`useInvalidarFinanzas` invalida `['finanzas']` entera y no por partes.** Cargar un movimiento cambia el listado, el resumen, la comparativa **y** `/rapido`, porque la cuenta por defecto y el orden de las categorías se derivan de los movimientos.
+- **La cuenta elegida es un valor derivado, no un `useEffect`:** `elegida ?? rapido.cuentaPorDefecto`. Sincronizar el estado con la respuesta en un efecto pisaría la elección del usuario en cada refetch.
+- **El ancho de la barra de `Barra.tsx` es el único `style` inline del módulo.** Una clase de Tailwind no puede existir antes que el dato; es un porcentaje y no un color, así que no rompe la regla de que todo color sale de un token.
+- **`components/ui/select.tsx` es el `<select>` del navegador con las clases del `Input`**, no un componente de shadcn. No aplica el precedente de `CampoTags` —que descartó `<datalist>`— porque acá la lista es cerrada y el punto de color va al lado del campo, no adentro de un `<option>`.
+- **No hay pantalla de lectura de un movimiento.** Son cinco campos: tocar una fila del listado va derecho a editar. Es la decisión inversa a la de notas y por el motivo opuesto, y el formulario **sí tiene botón de guardar**: un movimiento a medio cargar no es un borrador útil.
+- El estado vacío de `/finanzas` dispara `POST /finanzas/semilla`. Crear diez categorías a mano antes de poder anotar el primer gasto sería el peor primer minuto posible.
 
 ## Sesión y llamadas a la API
 

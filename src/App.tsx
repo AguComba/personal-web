@@ -1,13 +1,18 @@
 import { Route, Routes } from 'react-router'
 import { Sesion } from '@/auth/Sesion.tsx'
 import { Layout } from '@/layout/Layout.tsx'
+import { AjustesFinanzas } from '@/paginas/AjustesFinanzas.tsx'
+import { EditarMovimiento } from '@/paginas/EditarMovimiento.tsx'
 import { EditarNota } from '@/paginas/EditarNota.tsx'
 import { EnConstruccion } from '@/paginas/EnConstruccion.tsx'
+import { Finanzas } from '@/paginas/Finanzas.tsx'
 import { Inicio } from '@/paginas/Inicio.tsx'
+import { Movimientos } from '@/paginas/Movimientos.tsx'
 import { NoEncontrada } from '@/paginas/NoEncontrada.tsx'
 import { Nota } from '@/paginas/Nota.tsx'
 import { Notas } from '@/paginas/Notas.tsx'
 import { Pomodoro } from '@/paginas/Pomodoro.tsx'
+import { Resumen } from '@/paginas/Resumen.tsx'
 import { ProveedorPomodoro } from '@/pomodoro/Proveedor.tsx'
 
 /**
@@ -38,7 +43,17 @@ const App = () => (
           <Route path="/notas/nueva" element={<EditarNota />} />
           <Route path="/notas/:id" element={<Nota />} />
           <Route path="/notas/:id/editar" element={<EditarNota />} />
-          <Route path="/finanzas" element={<EnConstruccion />} />
+          {/* `/finanzas` **es** la carga rápida, no un menú que lleve a ella:
+              es lo que se hace veinte veces por semana y la barra inferior ya la
+              deja a un tap (RF-F2, P4). El resto del módulo cuelga de ahí.
+              `/nuevo` va antes que `/:id` para leerse en orden; el que gana no
+              es el primero, react-router prefiere el segmento estático. */}
+          <Route path="/finanzas" element={<Finanzas />} />
+          <Route path="/finanzas/movimientos" element={<Movimientos />} />
+          <Route path="/finanzas/movimientos/nuevo" element={<EditarMovimiento />} />
+          <Route path="/finanzas/movimientos/:id" element={<EditarMovimiento />} />
+          <Route path="/finanzas/resumen" element={<Resumen />} />
+          <Route path="/finanzas/ajustes" element={<AjustesFinanzas />} />
           <Route path="/tareas" element={<EnConstruccion />} />
           <Route path="*" element={<NoEncontrada />} />
         </Route>
