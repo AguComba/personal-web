@@ -31,12 +31,23 @@ export const mesActual = () => format(TZDate.tz(ZONA), 'yyyy-MM')
 
 export const mesDe = (fecha: string) => fecha.slice(0, 7)
 
+/**
+ * Corre el mes uno para adelante o para atrás.
+ *
+ * **El día 1 se construye en hora local y no en UTC.** Es la misma trampa del
+ * encabezado, del otro lado: `format` lee la fecha en local, así que medianoche
+ * UTC del 1 de septiembre en Córdoba (UTC-3) todavía es el 31 de agosto, y el
+ * mes que salía era el de antes — "siguiente" devolvía el mismo mes y "anterior"
+ * se saltaba uno.
+ *
+ * El desborde de año lo normaliza el constructor solo: el mes 12 es enero del
+ * año que viene y el -1 es diciembre del anterior.
+ */
 const correrMes = (mes: string, meses: number) => {
   const anio = Number(mes.slice(0, 4))
   const numero = Number(mes.slice(5, 7)) + meses
-  const desbordado = new Date(Date.UTC(anio, numero - 1, 1))
 
-  return format(desbordado, 'yyyy-MM')
+  return format(new Date(anio, numero - 1, 1), 'yyyy-MM')
 }
 
 export const mesAnterior = (mes: string) => correrMes(mes, -1)

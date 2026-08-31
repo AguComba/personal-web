@@ -152,6 +152,8 @@ Lo que no es obvio y se rompe si se toca de memoria:
 
 **Nunca hace `new Date('2026-08-15')`** — eso es medianoche UTC y en Córdoba se formatea como el 14. Una fecha civil se parsea con `parse`, que la lee en local y no mueve nada; `TZDate` con la zona fija se reserva para lo que sí es un instante, que es "hoy".
 
+**Y tampoco `Date.UTC` para después formatear.** Es la misma trampa del otro lado y es la que tenía `correrMes`: construir el 1 de septiembre en UTC y formatearlo en local devuelve agosto, así que el selector de mes no avanzaba y retrocedía de a dos. Si el resultado se va a leer con `format`, la fecha se construye en local (`new Date(anio, mes, dia)`); si se va a leer con `toISOString`, en UTC (`sumarDias`). Los dos extremos en el mismo marco, siempre.
+
 **`src/components/SelectorMes.tsx`** es el mismo control en el listado de movimientos, el resumen y el calendario. Está en `components/` y no en `components/ui/`: eso último es shadcn copiado, esto es del proyecto.
 
 ## Sesión y llamadas a la API
