@@ -12,9 +12,12 @@ export type Modulo = {
 /**
  * Los destinos de la navegación, en el orden en que aparecen en la barra.
  *
- * Es la fuente única: de acá salen tanto los ítems de la barra como el texto de
- * la pantalla de "en construcción", que se busca por `ruta`. Agregar un módulo
- * es agregar una fila.
+ * Es la fuente única: de acá salen los ítems de la barra. Agregar un módulo es
+ * agregar una fila.
+ *
+ * `etapa` ya no lo consume nadie: existía para el placeholder de los módulos sin
+ * construir, que desapareció con la etapa 4 —los cuatro son pantallas de verdad—.
+ * Queda como el mapa de qué trajo cada cosa.
  *
  * Los módulos se distinguen por **ícono, no por color** (sistema-de-diseno.md
  * §4): ningún ítem lleva color propio, porque pintar cada módulo consumiría la

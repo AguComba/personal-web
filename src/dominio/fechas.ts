@@ -2,10 +2,14 @@ import { TZDate } from '@date-fns/tz'
 import { format, isSameYear, parse } from 'date-fns'
 import { es } from 'date-fns/locale'
 
-// Las fechas de finanzas son **fechas civiles** (`YYYY-MM-DD`), no instantes:
-// un gasto pasó el 15 de agosto, no a las 03:00 UTC del 16. Es el mismo formato
-// que devuelve un `<input type="date">` y el mismo que guarda la base, así que
-// entre el campo y la API no hay ninguna conversión.
+// Las **fechas civiles** (`YYYY-MM-DD`) del proyecto: no son instantes. Un gasto
+// pasó el 15 de agosto y una tarea vence ese día entero, no a las 03:00 UTC del
+// 16. Es el mismo formato que devuelve un `<input type="date">` y el mismo que
+// guarda la base, así que entre el campo y la API no hay ninguna conversión.
+//
+// Vive en `dominio/` y no adentro de un módulo porque finanzas y tareas cortan
+// por mes con las mismas funciones. Entró con finanzas (etapa 3) y subió acá al
+// llegar tareas (etapa 4), que si no tendría que importar del módulo de al lado.
 //
 // La trampa que estas funciones evitan es `new Date('2026-08-15')`, que es
 // medianoche **UTC** y en Córdoba se formatea como el 14. Una fecha civil se
@@ -57,3 +61,39 @@ export const fechaCorta = (fecha: string) => {
 /** La fecha completa, para el `title` de un `<time>`. */
 export const fechaLarga = (fecha: string) =>
   format(deTexto(fecha), "d 'de' MMMM 'de' yyyy", { locale: es })
+
+/**
+ * Corre una fecha civil. Es lo que hay detrás de los atajos de reprogramación
+ * de RF-T5 ("mañana", "en una semana").
+ *
+ * La aritmética va en UTC a propósito: los dos extremos son fechas civiles, no
+ * instantes, así que no hay zona de la que preocuparse y `Date.UTC` normaliza
+ * los desbordes de mes solo.
+ */
+export const sumarDias = (fecha: string, dias: number) => {
+  const anio = Number(fecha.slice(0, 4))
+  const mes = Number(fecha.slice(5, 7))
+  const dia = Number(fecha.slice(8, 10))
+
+  return new Date(Date.UTC(anio, mes - 1, dia + dias)).toISOString().slice(0, 10)
+}
+
+/**
+ * El día de la semana y el número, para el encabezado de un día: `'sáb 30'`.
+ * Va en el panel del calendario, donde el mes ya está arriba.
+ */
+export const diaYNumero = (fecha: string) => format(deTexto(fecha), 'EEE d', { locale: es })
+
+/**
+ * La fecha de una tarea vista desde hoy (RF-T3): lo que se necesita saber de un
+ * pendiente es si es para hoy, para mañana o para dentro de un mes, no su fecha
+ * exacta. Las dos palabras evitan tener que hacer la cuenta mentalmente, que es
+ * lo que uno hace igual al leer "3 sep".
+ */
+export const fechaRelativa = (fecha: string, referencia = hoy()) => {
+  if (fecha === referencia) return 'hoy'
+  if (fecha === sumarDias(referencia, 1)) return 'mañana'
+  if (fecha === sumarDias(referencia, -1)) return 'ayer'
+
+  return fechaCorta(fecha)
+}

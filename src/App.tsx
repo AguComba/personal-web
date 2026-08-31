@@ -2,9 +2,10 @@ import { Route, Routes } from 'react-router'
 import { Sesion } from '@/auth/Sesion.tsx'
 import { Layout } from '@/layout/Layout.tsx'
 import { AjustesFinanzas } from '@/paginas/AjustesFinanzas.tsx'
+import { CalendarioTareas } from '@/paginas/CalendarioTareas.tsx'
 import { EditarMovimiento } from '@/paginas/EditarMovimiento.tsx'
 import { EditarNota } from '@/paginas/EditarNota.tsx'
-import { EnConstruccion } from '@/paginas/EnConstruccion.tsx'
+import { EditarTarea } from '@/paginas/EditarTarea.tsx'
 import { Finanzas } from '@/paginas/Finanzas.tsx'
 import { Inicio } from '@/paginas/Inicio.tsx'
 import { Movimientos } from '@/paginas/Movimientos.tsx'
@@ -13,6 +14,7 @@ import { Nota } from '@/paginas/Nota.tsx'
 import { Notas } from '@/paginas/Notas.tsx'
 import { Pomodoro } from '@/paginas/Pomodoro.tsx'
 import { Resumen } from '@/paginas/Resumen.tsx'
+import { Tareas } from '@/paginas/Tareas.tsx'
 import { ProveedorPomodoro } from '@/pomodoro/Proveedor.tsx'
 
 /**
@@ -24,8 +26,8 @@ import { ProveedorPomodoro } from '@/pomodoro/Proveedor.tsx'
  * mostrar su estado (RF-H3). Adentro de `<Sesion>` porque no hay nada que
  * temporizar en la pantalla de login.
  *
- * Los módulos que faltan siguen siendo rutas reales con un placeholder. Cada
- * etapa reemplaza un solo `element` de esta lista.
+ * Con la etapa 4 los cuatro módulos son pantallas de verdad y no queda ningún
+ * placeholder: lo único que falta es la home, que es la etapa 5 (HU-H1 a H5).
  */
 const App = () => (
   <Sesion>
@@ -54,7 +56,15 @@ const App = () => (
           <Route path="/finanzas/movimientos/:id" element={<EditarMovimiento />} />
           <Route path="/finanzas/resumen" element={<Resumen />} />
           <Route path="/finanzas/ajustes" element={<AjustesFinanzas />} />
-          <Route path="/tareas" element={<EnConstruccion />} />
+          {/* `/tareas` **es** la agenda de RF-T3, no un menú: lo que uno
+              viene a hacer es ver qué falta y anotar algo. El calendario se
+              mira una vez por semana y se banca estar a un tap. `/nueva` va
+              antes que `/:id` para leerse en orden; el que gana no es el
+              primero, react-router prefiere el segmento estático. */}
+          <Route path="/tareas" element={<Tareas />} />
+          <Route path="/tareas/calendario" element={<CalendarioTareas />} />
+          <Route path="/tareas/nueva" element={<EditarTarea />} />
+          <Route path="/tareas/:id" element={<EditarTarea />} />
           <Route path="*" element={<NoEncontrada />} />
         </Route>
       </Routes>

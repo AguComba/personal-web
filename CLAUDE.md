@@ -20,9 +20,9 @@ Vive en `../documentacion/` (fuera de este repo). **`stack.md` es la fuente de v
 
 El contrato con el backend está en `../api/README.md`.
 
-Estado actual: **etapa 3** (finanzas), construida sobre la 2 (notas), la 1 (pomodoro) y el shell de la 0. Las tres se cierran por uso y no por código: la 1 cuando se deja de buscar el pomodoro en YouTube, la 2 cuando se deja de abrir la app de notas, la 3 cuando se deja de abrir la de gastos.
+Estado actual: **etapa 4** (tareas), construida sobre la 3 (finanzas), la 2 (notas), la 1 (pomodoro) y el shell de la 0. Las cuatro se cierran por uso y no por código: la 1 cuando se deja de buscar el pomodoro en YouTube, la 2 cuando se deja de abrir la app de notas, la 3 cuando se deja de abrir la de gastos, la 4 cuando se deja de abrir la de tareas.
 
-La siguiente es la etapa 4 (tareas). **HU-N7 —vincular una nota a otras entidades— no es deuda de la etapa 2**: está diferida a la 5 junto con la tabla `link` (`plan-de-implementacion.md` §3).
+La siguiente es la etapa 5 (cruces): vínculos, home "Hoy", búsqueda global, export y el toggle de modo oscuro. **HU-N7 y HU-T6 —vincular una nota o una tarea a otras entidades— no son deuda de las etapas 2 y 4**: están diferidas a la 5 junto con la tabla `link` (`plan-de-implementacion.md` §3).
 
 ## Comandos
 
@@ -42,7 +42,7 @@ Node 24 y pnpm 11, fijados en `mise.toml` y `.nvmrc`. **No hay tests configurado
 El shell es `src/layout/Layout.tsx`, montado como **layout route** en `App.tsx`: las pantallas van en su `<Outlet />`, así la barra no se vuelve a montar al navegar — lo que importa desde la etapa 1, porque el timer del pomodoro tiene que sobrevivir a la navegación (RF-P6).
 
 - **`src/layout/modulos.ts` es la fuente única de los destinos.** De ahí salen los ítems de la barra y el texto del placeholder, que se busca por `ruta`. Agregar un módulo es agregar una fila; no hay una segunda lista que sincronizar.
-- **Los cuatro módulos ya son rutas reales con un placeholder**, no ítems deshabilitados. Es lo que permite probar que el `try_files … /index.html` de `nginx.conf` devuelve el HTML al entrar directo a `/notas` desde el celular. **Cada etapa reemplaza un solo `element` en `App.tsx`** y `EnConstruccion.tsx` no se toca.
+- **Desde la etapa 0 los cuatro módulos fueron rutas reales con un placeholder**, no ítems deshabilitados: es lo que permitió probar que el `try_files … /index.html` de `nginx.conf` devuelve el HTML al entrar directo a `/notas` desde el celular. Cada etapa reemplazó un `element` en `App.tsx`, y con la de tareas se fue el último: `EnConstruccion.tsx` ya no existe. El campo `etapa` de `modulos.ts` quedó como documentación, sin consumidor.
 - La navegación es **barra inferior en celular y rail lateral en `md:`**. Abajo y no arriba porque P4 pide toda acción frecuente en ≤ 2 taps y ahí llega el pulgar. La barra lleva `pb-[env(safe-area-inset-bottom)]` — sin eso el indicador del iPhone le queda encima.
 - **El logout vive en `src/layout/Salir.tsx`**, en el encabezado en celular y al pie del rail en desktop. Ya no está suelto en la home.
 - El 404 es del cliente: nginx nunca devuelve uno propio, porque el fallback de SPA manda cualquier ruta al `index.html`.
@@ -115,7 +115,7 @@ Lo que no es obvio y se rompe si se toca de memoria:
 - **En la carga rápida, el tap sobre la categoría es el submit.** Monto, tap, listo: los dos taps que pide P4. Lo que reemplaza a la confirmación previa es el "Deshacer" que aparece después, que borra el movimiento recién creado — el error se paga solo cuando ocurre, no en cada carga, y encima no hace falta un Toast, que este proyecto no tiene.
 - **El monto va en un `<input inputMode="decimal">`, nunca `type="number"`**: su teclado móvil es inconsistente, acepta exponentes, y `valueAsNumber` devuelve el `float` que RNF-D1 prohíbe. El texto se convierte con `aCentavos`, que es aritmética entera, y `textoDeMonto` es la vuelta para editar.
 - **La fecha es un `<input type="date">` nativo.** Su valor es literalmente `YYYY-MM-DD`, que es lo que guarda la base: entre el campo y la API no hay ninguna conversión ni zona horaria. Y en el celular abre el calendario del sistema.
-- **`fechas.ts` nunca hace `new Date('2026-08-15')`** — eso es medianoche UTC y en Córdoba se formatea como el 14. Una fecha civil se parsea con `parse`; `TZDate` se reserva para lo que sí es un instante, que es "hoy".
+- **Las fechas salen de `src/dominio/fechas.ts`** (ver más abajo), que es compartido con tareas desde la etapa 4.
 - **El monto del listado va en `foreground`, con su signo, y no de rojo.** En un mes casi todo es egreso: pintar la columna entera lo vuelve ruido. `text-ingreso` y `text-egreso` se gastan en `TotalesDelMes` y en un balance negativo, que es donde el color distingue algo.
 - **La diferencia de la comparativa (RF-F7) no lleva color, lleva flecha.** En una comparativa de egresos "gasté más" es malo, que es al revés de lo que dicen los tokens —verde es ingreso, no "bien"—. Antes que un noveno color con dos significados, un ícono, que además cumple D2 gratis.
 - **`useInvalidarFinanzas` invalida `['finanzas']` entera y no por partes.** Cargar un movimiento cambia el listado, el resumen, la comparativa **y** `/rapido`, porque la cuenta por defecto y el orden de las categorías se derivan de los movimientos.
@@ -124,6 +124,35 @@ Lo que no es obvio y se rompe si se toca de memoria:
 - **`components/ui/select.tsx` es el `<select>` del navegador con las clases del `Input`**, no un componente de shadcn. No aplica el precedente de `CampoTags` —que descartó `<datalist>`— porque acá la lista es cerrada y el punto de color va al lado del campo, no adentro de un `<option>`.
 - **No hay pantalla de lectura de un movimiento.** Son cinco campos: tocar una fila del listado va derecho a editar. Es la decisión inversa a la de notas y por el motivo opuesto, y el formulario **sí tiene botón de guardar**: un movimiento a medio cargar no es un borrador útil.
 - El estado vacío de `/finanzas` dispara `POST /finanzas/semilla`. Crear diez categorías a mano antes de poder anotar el primer gasto sería el peor primer minuto posible.
+
+## Tareas (`src/tareas/`)
+
+Mismo reparto que notas y finanzas: `tareas.ts` es dominio puro —los esquemas Zod copiados de `api/README.md`, los límites y la lista `GRUPOS`—, `consultas.ts` habla con la API, `calendario.ts` es la aritmética de la grilla, el resto son vistas y las pantallas viven en `src/paginas/`.
+
+**`/tareas` es la agenda, no un menú.** Es la misma decisión que hizo de `/finanzas` la carga rápida: lo que uno viene a hacer es ver qué falta y anotar algo. El calendario se mira una vez por semana y se banca estar a un tap.
+
+Lo que no es obvio y se rompe si se toca de memoria:
+
+- **El alta rápida vacía el campo al mandar, no al confirmar.** Anotar tres pendientes seguidos no puede depender de que la Pi conteste entre uno y otro. Es el equivalente del "Deshacer" de la carga rápida de finanzas: el error se paga cuando ocurre y no en cada alta.
+- **La `Casilla` trae su propia mutación.** Aparece en la agenda, en el calendario y en el formulario, y en las tres hace lo mismo; `useGuardarTarea` invalida `['tareas']` entera y la tarea salta sola al montón que le toca. Es un `<button role="checkbox">` y no un `<input type="checkbox">`: el nativo no se puede dibujar de 44px sin escalarlo.
+- **El orden de los montones sale de `GRUPOS` y no de cinco bloques escritos a mano.** El vacío no se dibuja: un encabezado "Vencidas" sobre nada hace buscar.
+- **La celda del calendario muestra puntos en el celular y títulos en `md:`.** Siete columnas en 360px dan unos 50px por día y un título recortado ahí no se lee. El detalle se lee en el panel del día, que es también de donde se crea una tarea ya fechada.
+- **El arrastre del calendario (RF-T5) es solo de mouse**, por `disabled: !punteroFino` en cada `useDraggable` — en táctil el gesto de arrastrar es el de scrollear. Y llegó después de que los atajos de fecha del formulario ("Hoy", "Mañana", "En una semana", "Sin fecha") ya cumplieran la HU en mobile, que es el orden que pide `plan-de-implementacion.md` §5.
+- **El `PointerSensor` va con `activationConstraint: { distance: 8 }`.** Sin eso, cualquier click sobre una tarea empieza un arrastre y el `onClick` que la abre no se dispara nunca. Y las tareas de la celda son `<button>` y no `<a>`: el navegador arrastra los links con su propio DnD nativo y pelea con el de dnd-kit.
+- **La celda tiene un `<button>` de fondo hermano del contenido, no padre.** Un `<button>` no puede contener a otro, y las tareas de `md:` son botones. El contenido va con `pointer-events-none` y las tareas lo recuperan con `pointer-events-auto`.
+- **El día elegido del calendario es un valor derivado, no un estado.** Si el `?dia=` de la URL no cae en el mes que se está mirando, vale el default de ese mes. Sincronizarlos con un efecto dejaría un render con el día del mes anterior seleccionado.
+- **El mes y el día viven en la URL**, como los filtros del listado de notas: el botón atrás del celular deshace un cambio de mes en vez de salir del módulo.
+- **No hay pantalla de lectura de una tarea.** Son tres campos: tocarla va derecho a editarla, como con un movimiento y al revés que con una nota. El `?desde=calendario` es lo que evita que volver de una tarea haga perder el mes que se estaba mirando.
+- **El borrado es físico y el completar es lo reversible.** Lo que se archiva son las notas; una tarea borrada es una que no había que hacer.
+- **`useBorrarTarea` saca la tarea de la cache antes de invalidar.** Se borra desde la pantalla de la propia tarea, con su `useTarea` todavía montado: invalidar `['tareas']` entera la marca vieja y la vuelve a pedir, y ese `GET` solo puede terminar en 404. Notas y finanzas todavía tienen el patrón viejo.
+
+## Fechas y componentes compartidos
+
+**`src/dominio/fechas.ts`** son las fechas civiles (`YYYY-MM-DD`) de `transaction.date` y `task.due_date`. Vive en `dominio/` —al lado de `colores.ts`— porque finanzas y tareas cortan por mes con las mismas funciones: entró con finanzas en la etapa 3 y subió ahí al llegar tareas, que si no tendría que importar del módulo de al lado.
+
+**Nunca hace `new Date('2026-08-15')`** — eso es medianoche UTC y en Córdoba se formatea como el 14. Una fecha civil se parsea con `parse`, que la lee en local y no mueve nada; `TZDate` con la zona fija se reserva para lo que sí es un instante, que es "hoy".
+
+**`src/components/SelectorMes.tsx`** es el mismo control en el listado de movimientos, el resumen y el calendario. Está en `components/` y no en `components/ui/`: eso último es shadcn copiado, esto es del proyecto.
 
 ## Sesión y llamadas a la API
 
@@ -149,7 +178,7 @@ Están tomadas en `stack.md` §3 y §6. No se "resuelven" instalando una librer�
 - **Componentes:** Tailwind 4 (vía `@tailwindcss/vite`) + shadcn/ui **copiado al repo**, no instalado como dependencia. Material UI y Chakra están descartados por bundle y runtime de estilos.
 - **Dark mode** por clase `dark` en `<html>` (RF-X4). Los valores de los dos temas ya están definidos; el toggle es de la etapa 5.
 - **Markdown:** `react-markdown` + `remark-gfm`. RF-N2 pide editor de **texto plano con preview**: nada de TipTap ni WYSIWYG.
-- **Drag & drop** (`@dnd-kit/core`) es solo desktop y solo *después* de que la edición de fecha por formulario ya cumpla la HU (RF-T5).
+- **Drag & drop** (`@dnd-kit/core`) es solo desktop y entró *después* de que la edición de fecha por formulario ya cumpliera la HU (RF-T5). Ver la sección de tareas.
 - **Montos** en centavos como enteros: la conversión a pesos es de presentación.
 
 ## Diseño

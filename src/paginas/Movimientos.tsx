@@ -1,14 +1,14 @@
 import { ArrowLeft, Plus } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
+import { SelectorMes } from '@/components/SelectorMes.tsx'
 import { Button } from '@/components/ui/button.tsx'
+import { mesActual } from '@/dominio/fechas.ts'
 import { useMovimientos } from '@/finanzas/consultas.ts'
 import { formatearMonto } from '@/finanzas/dinero.ts'
 import { Cargando, ErrorDeCarga } from '@/finanzas/estados.tsx'
 import { FiltrosMovimientos } from '@/finanzas/FiltrosMovimientos.tsx'
-import { mesActual } from '@/finanzas/fechas.ts'
 import { type Movimiento, signoDe } from '@/finanzas/finanzas.ts'
 import { ListaMovimientos } from '@/finanzas/ListaMovimientos.tsx'
-import { SelectorMes } from '@/finanzas/SelectorMes.tsx'
 
 /**
  * RF-F4.

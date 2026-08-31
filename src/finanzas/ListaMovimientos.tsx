@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { fondoDeColor } from '@/dominio/colores.ts'
+import { fechaCorta, fechaLarga } from '@/dominio/fechas.ts'
 import { cn } from '@/lib/utils.ts'
-import { fechaCorta, fechaLarga } from './fechas.ts'
 import { type Movimiento, montoConSigno } from './finanzas.ts'
 
 /**

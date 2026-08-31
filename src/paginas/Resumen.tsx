@@ -1,11 +1,11 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
+import { SelectorMes } from '@/components/SelectorMes.tsx'
+import { mesActual } from '@/dominio/fechas.ts'
 import { Comparativa } from '@/finanzas/Comparativa.tsx'
 import { useComparativa, useResumen } from '@/finanzas/consultas.ts'
 import { Desglose } from '@/finanzas/Desglose.tsx'
 import { Cargando, ErrorDeCarga } from '@/finanzas/estados.tsx'
-import { mesActual } from '@/finanzas/fechas.ts'
-import { SelectorMes } from '@/finanzas/SelectorMes.tsx'
 import { TotalesDelMes } from '@/finanzas/TotalesDelMes.tsx'
 
 /**

@@ -1,8 +1,8 @@
 import { Minus, TrendingDown, TrendingUp } from 'lucide-react'
 import { fondoDeColor } from '@/dominio/colores.ts'
+import { etiquetaDeMes } from '@/dominio/fechas.ts'
 import { cn } from '@/lib/utils.ts'
 import { formatearMonto } from './dinero.ts'
-import { etiquetaDeMes } from './fechas.ts'
 import type { Comparativa as Datos } from './finanzas.ts'
 
 /**

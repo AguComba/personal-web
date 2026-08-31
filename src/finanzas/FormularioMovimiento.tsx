@@ -3,12 +3,12 @@ import { Button } from '@/components/ui/button.tsx'
 import { Input } from '@/components/ui/input.tsx'
 import { Select } from '@/components/ui/select.tsx'
 import { fondoDeColor } from '@/dominio/colores.ts'
+import { hoy } from '@/dominio/fechas.ts'
 import { cn } from '@/lib/utils.ts'
 import { CampoMonto } from './CampoMonto.tsx'
 import { useCategorias, useCuentas } from './consultas.ts'
 import { aCentavos } from './dinero.ts'
 import { Cargando } from './estados.tsx'
-import { hoy } from './fechas.ts'
 import { LIMITES, type Movimiento, textoDeMonto, tipoCategoriaSchema } from './finanzas.ts'
 
 export type ValoresMovimiento = {

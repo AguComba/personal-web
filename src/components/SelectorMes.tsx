@@ -1,8 +1,15 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button.tsx'
-import { etiquetaDeMes, mesAnterior, mesSiguiente } from './fechas.ts'
+import { etiquetaDeMes, mesAnterior, mesSiguiente } from '@/dominio/fechas.ts'
 
-/** El mes que se está mirando, en el listado (RF-F4) y en el resumen (RF-F5). */
+/**
+ * El mes que se está mirando: el listado de movimientos (RF-F4), el resumen
+ * (RF-F5) y el calendario de tareas (RF-T4).
+ *
+ * Vive en `components/` y no en `finanzas/` porque desde la etapa 4 lo usan dos
+ * módulos. No está en `components/ui/`: eso es shadcn copiado, esto es del
+ * proyecto.
+ */
 export const SelectorMes = ({
   mes,
   onCambiar,
