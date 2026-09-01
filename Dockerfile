@@ -1,7 +1,12 @@
 # El bundle se construye acá y la imagen final es nginx con el dist/ adentro:
 # sin Node en producción.
 
-FROM node:24-slim AS build
+# $BUILDPLATFORM: esta etapa corre en la arquitectura de quien construye, no en
+# la de destino. La Pi es arm64 y se construye desde x86, así que sin esto el
+# `pnpm build` entero correría emulado bajo QEMU. Es seguro porque lo que sale
+# de vite es JS y CSS, que no dependen de la arquitectura; lo único arm64 es la
+# imagen final de nginx, que recibe el `dist/` ya hecho.
+FROM --platform=$BUILDPLATFORM node:24-slim AS build
 
 RUN npm install -g pnpm@11
 
