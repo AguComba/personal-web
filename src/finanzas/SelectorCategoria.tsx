@@ -1,3 +1,4 @@
+import { Ellipsis } from 'lucide-react'
 import { fondoDeColor } from '@/dominio/colores.ts'
 import { cn } from '@/lib/utils.ts'
 import type { Categoria } from './finanzas.ts'
@@ -19,12 +20,17 @@ export const SelectorCategoria = ({
   onElegir,
   deshabilitado,
   seleccionada,
+  onOtra,
+  otraAbierta,
 }: {
   categorias: Categoria[]
   onElegir: (categoria: Categoria) => void
   deshabilitado?: boolean
   /** Solo cuando la elección no es el submit: si no, no hay nada que marcar. */
   seleccionada?: number
+  /** Con esto la grilla suma la celda "Otra". Sin esto no aparece. */
+  onOtra?: () => void
+  otraAbierta?: boolean
 }) => (
   <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
     {categorias.map((categoria) => (
@@ -49,5 +55,29 @@ export const SelectorCategoria = ({
         </button>
       </li>
     ))}
+
+    {/* La novena celda no es una categoría y no puede parecerlo: borde punteado
+        y puntos suspensivos en vez del punto de color. Las ocho de arriba son
+        las que se usan; esta es la salida para el gasto raro, que si estuviera
+        pintada igual competiría por la mirada en cada carga. */}
+    {onOtra && (
+      <li>
+        <button
+          type="button"
+          onClick={onOtra}
+          disabled={deshabilitado}
+          aria-expanded={otraAbierta}
+          className={cn(
+            'flex min-h-11 w-full items-center gap-2 rounded-md border border-border border-dashed px-3 py-2 text-left text-muted-foreground text-sm transition-colors',
+            'hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+            'disabled:pointer-events-none disabled:opacity-50',
+            otraAbierta && 'bg-accent text-foreground',
+          )}
+        >
+          <Ellipsis className="size-4 shrink-0" aria-hidden />
+          <span className="truncate">Otra</span>
+        </button>
+      </li>
+    )}
   </ul>
 )

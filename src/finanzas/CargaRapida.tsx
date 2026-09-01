@@ -4,6 +4,7 @@ import { CampoMonto } from './CampoMonto.tsx'
 import { useBorrarMovimiento, useCrearMovimiento } from './consultas.ts'
 import { aCentavos } from './dinero.ts'
 import { type Categoria, type Movimiento, montoConSigno, type Rapido } from './finanzas.ts'
+import { OtraCategoria } from './OtraCategoria.tsx'
 import { SelectorCategoria } from './SelectorCategoria.tsx'
 import { SelectorCuenta } from './SelectorCuenta.tsx'
 
@@ -21,12 +22,17 @@ import { SelectorCuenta } from './SelectorCuenta.tsx'
  *
  * La fecha no se pregunta: es hoy, y la pone el backend en la zona de Córdoba.
  * Para cargar un gasto de otro día está el formulario completo.
+ *
+ * La grilla son las ocho categorías más usadas y no todas: con veinte, la que
+ * se busca deja de encontrarse de un vistazo. Las demás —y las que todavía no
+ * existen— están detrás de "Otra", que es `OtraCategoria`.
  */
 export const CargaRapida = ({ rapido }: { rapido: Rapido }) => {
   const [monto, setMonto] = useState('')
   const [elegida, setElegida] = useState<number | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [cargado, setCargado] = useState<Movimiento | null>(null)
+  const [otra, setOtra] = useState(false)
 
   const crear = useCrearMovimiento()
   const borrar = useBorrarMovimiento()
@@ -41,23 +47,36 @@ export const CargaRapida = ({ rapido }: { rapido: Rapido }) => {
     setCargado(null)
   }
 
-  const cargar = (categoria: Categoria) => {
+  /**
+   * Lo que hay que tener listo antes de elegir la categoría, o `null` dejando
+   * el aviso puesto. Está separado de `cargar` porque `OtraCategoria` lo
+   * pregunta **antes** de crear una categoría nueva: si el monto está vacío, la
+   * categoría no tiene que llegar a existir.
+   */
+  const revisar = () => {
     const centavos = aCentavos(monto)
 
     if (centavos === null) {
       setAviso(monto.trim() ? 'Ese monto no se entiende.' : 'Escribí el monto primero.')
-      return
+      return null
     }
 
     if (cuentaId === null) {
       setAviso('Elegí una cuenta.')
-      return
+      return null
     }
 
     setAviso(null)
 
+    return { monto: centavos, cuentaId }
+  }
+
+  const cargar = (categoria: Categoria) => {
+    const listo = revisar()
+    if (!listo) return
+
     crear.mutate(
-      { monto: centavos, cuentaId, categoriaId: categoria.id },
+      { ...listo, categoriaId: categoria.id },
       {
         onSuccess: (movimiento) => {
           setMonto('')
@@ -85,7 +104,17 @@ export const CargaRapida = ({ rapido }: { rapido: Rapido }) => {
         categorias={rapido.categorias}
         onElegir={cargar}
         deshabilitado={crear.isPending}
+        onOtra={() => setOtra(!otra)}
+        otraAbierta={otra}
       />
+
+      {otra && (
+        <OtraCategoria
+          onElegir={cargar}
+          puedeCargar={() => revisar() !== null}
+          onCerrar={() => setOtra(false)}
+        />
+      )}
 
       {mensaje && (
         <p role="alert" className="text-destructive text-sm">
