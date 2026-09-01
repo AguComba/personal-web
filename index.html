@@ -9,11 +9,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- El color de la barra del navegador al instalar la PWA. Son los dos
          valores de `background` del sistema de diseño (zinc-50 y zinc-950).
-         Acá va por prefers-color-scheme porque un <meta> no ve la clase `dark`:
-         cuando exista el toggle (RF-X4, etapa 5), lo actualiza por JS. -->
+         Acá van por prefers-color-scheme porque un <meta> no ve la clase `dark`;
+         desde la etapa 5 el toggle (RF-X4) les escribe el valor a los dos, así
+         el que gane dice lo que corresponde: `src/tema/tema.ts`. -->
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b" />
     <title>Personal</title>
+    <!-- RF-X4: la clase se pone **antes** de que cargue el CSS y el bundle.
+         `src/tema/tema.ts` hace exactamente esto al arrancar la app, pero para
+         entonces la pantalla ya se pintó: sin este script, abrir la app en
+         oscuro muestra un fogonazo claro en cada carga. Es la única lógica del
+         proyecto duplicada a propósito, y son tres líneas. -->
+    <script>
+      try {
+        const tema = localStorage.getItem('tema')
+        if (
+          tema === 'oscuro' ||
+          (tema !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches)
+        ) {
+          document.documentElement.classList.add('dark')
+        }
+      } catch {
+        // Almacenamiento bloqueado: queda el tema claro y la app lo corrige.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

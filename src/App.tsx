@@ -1,7 +1,9 @@
 import { Route, Routes } from 'react-router'
 import { Sesion } from '@/auth/Sesion.tsx'
 import { Layout } from '@/layout/Layout.tsx'
+import { Ajustes } from '@/paginas/Ajustes.tsx'
 import { AjustesFinanzas } from '@/paginas/AjustesFinanzas.tsx'
+import { Busqueda } from '@/paginas/Busqueda.tsx'
 import { CalendarioTareas } from '@/paginas/CalendarioTareas.tsx'
 import { EditarMovimiento } from '@/paginas/EditarMovimiento.tsx'
 import { EditarNota } from '@/paginas/EditarNota.tsx'
@@ -26,8 +28,8 @@ import { ProveedorPomodoro } from '@/pomodoro/Proveedor.tsx'
  * mostrar su estado (RF-H3). Adentro de `<Sesion>` porque no hay nada que
  * temporizar en la pantalla de login.
  *
- * Con la etapa 4 los cuatro módulos son pantallas de verdad y no queda ningún
- * placeholder: lo único que falta es la home, que es la etapa 5 (HU-H1 a H5).
+ * Con la etapa 5 la home dejó de ser una pantalla vacía (HU-H1 a H5) y entraron
+ * las dos pantallas transversales: `/buscar` y `/ajustes`.
  */
 const App = () => (
   <Sesion>
@@ -35,6 +37,11 @@ const App = () => (
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Inicio />} />
+          {/* Las dos de la etapa 5 que no son de ningún módulo: la búsqueda
+              global (RF-X1) y los ajustes (RF-X3 y RF-X4). No están en la barra
+              de navegación — se entra desde la home y desde el engranaje. */}
+          <Route path="/buscar" element={<Busqueda />} />
+          <Route path="/ajustes" element={<Ajustes />} />
           <Route path="/pomodoro" element={<Pomodoro />} />
           <Route path="/notas" element={<Notas />} />
           {/* Tocar una nota la abre para leerla; editarla es un paso aparte, y

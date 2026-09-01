@@ -1,8 +1,8 @@
 import { Archive, Plus } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
+import { Buscador } from '@/components/Buscador.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { cn } from '@/lib/utils.ts'
-import { Buscador } from '@/notas/Buscador.tsx'
 import { useNotas, useTags } from '@/notas/consultas.ts'
 import { FiltroTags } from '@/notas/FiltroTags.tsx'
 import { ListaNotas } from '@/notas/ListaNotas.tsx'
@@ -46,7 +46,12 @@ export const Notas = () => {
         </Button>
       </div>
 
-      <Buscador q={q} onBuscar={(texto) => cambiar('q', texto)} />
+      <Buscador
+        q={q}
+        onBuscar={(texto) => cambiar('q', texto)}
+        placeholder="Buscar en las notas…"
+        etiqueta="Buscar en las notas"
+      />
 
       <FiltroTags
         tags={tags.data ?? []}

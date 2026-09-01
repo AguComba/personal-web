@@ -170,6 +170,14 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* El fondo va también en <html> y no solo en el shell: es lo que se ve al
+   rebotar el scroll en el celular, y lo que pinta la pantalla mientras el
+   bundle todavía no montó nada (RF-X4). La clase `dark` vive en este mismo
+   elemento, así que el valor cambia solo. */
+html {
+  background-color: var(--background);
+}
+
 /* El preview de Markdown de RF-N2. Es CSS propio y no `@tailwindcss/typography`:
    son treinta líneas contra una dependencia, y la pregunta 3 de stack.md §7 dice
    que eso se escribe. El plugin además trae su propia paleta de grises, que es

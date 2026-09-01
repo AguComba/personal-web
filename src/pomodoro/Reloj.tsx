@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils.ts'
 import { usePomodoro } from './contexto.ts'
-import { type Fase, formatear } from './pomodoro.ts'
+import { type Fase, formatear, NOMBRE_DE_FASE, TEXTO_DE_FASE } from './pomodoro.ts'
 
 // Los mapas se escriben enteros, como `fondoDeColor`: Tailwind busca las clases
 // como texto en el fuente y un `stroke-${fase}` armado en runtime no genera
@@ -8,16 +8,6 @@ import { type Fase, formatear } from './pomodoro.ts'
 const trazoDeFase: Record<Fase, string> = {
   foco: 'stroke-foco',
   descanso: 'stroke-descanso',
-}
-
-const textoDeFase: Record<Fase, string> = {
-  foco: 'text-foco',
-  descanso: 'text-descanso',
-}
-
-const nombreDeFase: Record<Fase, string> = {
-  foco: 'Foco',
-  descanso: 'Descanso',
 }
 
 const RADIO = 45
@@ -35,7 +25,7 @@ export const Reloj = () => {
 
   const encabezado = terminado
     ? 'Sesión completa'
-    : `${nombreDeFase[fase]}${corriendo ? '' : ' en pausa'}`
+    : `${NOMBRE_DE_FASE[fase]}${corriendo ? '' : ' en pausa'}`
 
   return (
     <div className="relative grid size-64 place-items-center" role="timer">
@@ -56,7 +46,7 @@ export const Reloj = () => {
       </svg>
 
       <div className="flex flex-col items-center gap-1">
-        <p className={cn('font-medium text-sm', textoDeFase[fase])}>{encabezado}</p>
+        <p className={cn('font-medium text-sm', TEXTO_DE_FASE[fase])}>{encabezado}</p>
 
         {/* La única cifra de display de la app: ver sistema-de-diseno.md §4. */}
         <p className="font-medium text-6xl tabular-nums">{formatear(restante)}</p>

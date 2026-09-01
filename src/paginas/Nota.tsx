@@ -7,6 +7,7 @@ import { useBorrarNota, useGuardarNota, useNota } from '@/notas/consultas.ts'
 import { Cargando, ErrorDeCarga } from '@/notas/estados.tsx'
 import { fechaCorta, tituloVisible } from '@/notas/notas.ts'
 import { Vista } from '@/notas/Vista.tsx'
+import { Vinculos } from '@/vinculos/Vinculos.tsx'
 
 /**
  * La nota abierta para leerla. Es lo que se abre al tocarla en el listado:
@@ -78,6 +79,11 @@ export const Nota = () => {
       </div>
 
       <Vista contenido={contenido} />
+
+      {/* RF-N7 y RF-X2. Va después de la nota y antes de las acciones: lo
+          primero de una nota es la nota, y los vínculos son el "esto con qué
+          tiene que ver", que se lee después de leerla. */}
+      <Vinculos de={{ tipo: 'nota', id }} />
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-border border-t pt-4">
         {/* RF-N6 */}

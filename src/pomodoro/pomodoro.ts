@@ -41,6 +41,24 @@ export type Configuracion = z.infer<typeof configuracionSchema>
 export const CONFIGURACION_POR_DEFECTO: Configuracion = { foco: 50, descanso: 10, repeticiones: 4 }
 
 /**
+ * Cómo se nombra y cómo se pinta cada fase. Vive en el dominio y no en un
+ * componente porque lo usan tres —el reloj grande, el widget flotante y la
+ * home (RF-H3)— y hasta la etapa 5 estaba copiado en dos.
+ *
+ * Las clases se escriben enteras, como `fondoDeColor`: Tailwind las busca como
+ * texto en el fuente y un `text-${fase}` armado en runtime no genera regla.
+ */
+export const NOMBRE_DE_FASE: Record<Fase, string> = {
+  foco: 'Foco',
+  descanso: 'Descanso',
+}
+
+export const TEXTO_DE_FASE: Record<Fase, string> = {
+  foco: 'text-foco',
+  descanso: 'text-descanso',
+}
+
+/**
  * Mientras corre, el reloj guarda **el instante en que termina la fase**, no
  * los milisegundos que faltan.
  *

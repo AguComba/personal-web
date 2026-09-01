@@ -10,6 +10,7 @@ import {
 } from '@/finanzas/consultas.ts'
 import { Cargando, ErrorDeCarga } from '@/finanzas/estados.tsx'
 import { FormularioMovimiento, type ValoresMovimiento } from '@/finanzas/FormularioMovimiento.tsx'
+import { Vinculos } from '@/vinculos/Vinculos.tsx'
 
 /**
  * RF-F1 (alta completa) y RF-F6 (edición y borrado). Una sola pantalla para las
@@ -72,6 +73,11 @@ export const EditarMovimiento = () => {
             guardando={mutacion.isPending}
             error={mutacion.error?.message}
           />
+
+          {/* RF-X2: un vínculo se ve desde los dos lados, así que un gasto
+              vinculado desde una nota tiene que mostrarla acá. Solo editando:
+              en el alta el movimiento todavía no existe. */}
+          {movimiento.data && <Vinculos de={{ tipo: 'movimiento', id: movimiento.data.id }} />}
 
           {movimiento.data && <Borrado id={movimiento.data.id} onBorrado={volver} />}
         </>

@@ -6,15 +6,31 @@ import { Input } from '@/components/ui/input.tsx'
 const ESPERA_MS = 300
 
 /**
- * RF-N5. El texto se escribe acá y se aplica con un respiro: sin eso, buscar
- * "reunión" son siete consultas a la Pi, seis de las cuales ya no le importan a
- * nadie cuando llegan.
+ * El campo de búsqueda con respiro. Entró con RF-N5 en el listado de notas y
+ * subió a `components/` en la etapa 5, cuando la búsqueda global (RF-X1) y el
+ * selector de vínculos pidieron el mismo control: es el mismo caso que
+ * `SelectorMes`, y por eso está acá y no en `components/ui/`, que es shadcn
+ * copiado.
  *
- * El valor vive en la URL, así que el estado local es solo el que hace falta
- * para escribir cómodo. Que el `q` esté en la URL es lo que hace que el botón
- * atrás deshaga la búsqueda en vez de salir del módulo.
+ * **El valor vive afuera** —en la URL en las dos pantallas, en un `useState` en
+ * el selector— y acá adentro queda solo lo que hace falta para escribir cómodo.
+ * Sin el debounce, buscar "reunión" son siete consultas a la Pi, seis de las
+ * cuales ya no le importan a nadie cuando llegan.
  */
-export const Buscador = ({ q, onBuscar }: { q: string; onBuscar: (q: string) => void }) => {
+export const Buscador = ({
+  q,
+  onBuscar,
+  placeholder,
+  etiqueta,
+  autoFocus = false,
+}: {
+  q: string
+  onBuscar: (q: string) => void
+  placeholder: string
+  /** El `aria-label`: el campo no tiene `<label>` visible. */
+  etiqueta: string
+  autoFocus?: boolean
+}) => {
   const [texto, setTexto] = useState(q)
 
   // El callback llega inline desde la página, así que cambia de referencia en
@@ -48,8 +64,11 @@ export const Buscador = ({ q, onBuscar }: { q: string; onBuscar: (q: string) => 
         type="search"
         value={texto}
         onChange={(evento) => setTexto(evento.target.value)}
-        placeholder="Buscar en las notas…"
-        aria-label="Buscar en las notas"
+        placeholder={placeholder}
+        aria-label={etiqueta}
+        // Solo la pantalla de búsqueda lo pide: se entra ahí para escribir, y
+        // el teclado del celular tiene que estar arriba sin un tap más.
+        autoFocus={autoFocus}
         className="px-10"
       />
 

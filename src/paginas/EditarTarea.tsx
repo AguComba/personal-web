@@ -8,6 +8,7 @@ import { useBorrarTarea, useCrearTarea, useGuardarTarea, useTarea } from '@/tare
 import { Cargando, ErrorDeCarga } from '@/tareas/estados.tsx'
 import { FormularioTarea, type ValoresTarea } from '@/tareas/FormularioTarea.tsx'
 import type { Tarea } from '@/tareas/tareas.ts'
+import { Vinculos } from '@/vinculos/Vinculos.tsx'
 
 /**
  * El alta completa y la edición de una tarea, en una sola pantalla como
@@ -78,6 +79,10 @@ export const EditarTarea = () => {
             guardando={mutacion.isPending}
             error={mutacion.error?.message}
           />
+
+          {/* RF-T6: los vínculos existen cuando la tarea existe. En el alta no
+              hay nada a qué engancharlos todavía. */}
+          {tarea.data && <Vinculos de={{ tipo: 'tarea', id: tarea.data.id }} />}
 
           {tarea.data && <Borrado id={tarea.data.id} onBorrado={volver} />}
         </>

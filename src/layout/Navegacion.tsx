@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router'
 import { cn } from '@/lib/utils.ts'
+import { IrAAjustes } from './IrAAjustes.tsx'
 import { modulos } from './modulos.ts'
 import { Salir } from './Salir.tsx'
 
@@ -72,6 +73,7 @@ export const Navegacion = () => (
         ))}
       </nav>
 
+      <IrAAjustes />
       <Salir />
     </div>
   </>

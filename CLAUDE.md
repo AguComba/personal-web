@@ -20,9 +20,9 @@ Vive en `../documentacion/` (fuera de este repo). **`stack.md` es la fuente de v
 
 El contrato con el backend está en `../api/README.md`.
 
-Estado actual: **etapa 4** (tareas), construida sobre la 3 (finanzas), la 2 (notas), la 1 (pomodoro) y el shell de la 0. Las cuatro se cierran por uso y no por código: la 1 cuando se deja de buscar el pomodoro en YouTube, la 2 cuando se deja de abrir la app de notas, la 3 cuando se deja de abrir la de gastos, la 4 cuando se deja de abrir la de tareas.
+Estado actual: **etapa 5** (cruces), construida sobre la 4 (tareas), la 3 (finanzas), la 2 (notas), la 1 (pomodoro) y el shell de la 0. Las cuatro primeras se cierran por uso y no por código: la 1 cuando se deja de buscar el pomodoro en YouTube, la 2 cuando se deja de abrir la app de notas, la 3 cuando se deja de abrir la de gastos, la 4 cuando se deja de abrir la de tareas. La 5 cierra cuando la home es el punto de entrada del día y no se abre ninguna otra pantalla para empezarlo.
 
-La siguiente es la etapa 5 (cruces): vínculos, home "Hoy", búsqueda global, export y el toggle de modo oscuro. **HU-N7 y HU-T6 —vincular una nota o una tarea a otras entidades— no son deuda de las etapas 2 y 4**: están diferidas a la 5 junto con la tabla `link` (`plan-de-implementacion.md` §3).
+La etapa 5 trajo los vínculos (HU-N7, HU-T6, HU-X2), la home "Hoy" (HU-H1 a H5), la búsqueda global (HU-X1), el export (HU-X3) y el modo oscuro (HU-X4). Con eso **las 28 HU están construidas**.
 
 ## Comandos
 
@@ -44,7 +44,7 @@ El shell es `src/layout/Layout.tsx`, montado como **layout route** en `App.tsx`:
 - **`src/layout/modulos.ts` es la fuente única de los destinos.** De ahí salen los ítems de la barra y el texto del placeholder, que se busca por `ruta`. Agregar un módulo es agregar una fila; no hay una segunda lista que sincronizar.
 - **Desde la etapa 0 los cuatro módulos fueron rutas reales con un placeholder**, no ítems deshabilitados: es lo que permitió probar que el `try_files … /index.html` de `nginx.conf` devuelve el HTML al entrar directo a `/notas` desde el celular. Cada etapa reemplazó un `element` en `App.tsx`, y con la de tareas se fue el último: `EnConstruccion.tsx` ya no existe. El campo `etapa` de `modulos.ts` quedó como documentación, sin consumidor.
 - La navegación es **barra inferior en celular y rail lateral en `md:`**. Abajo y no arriba porque P4 pide toda acción frecuente en ≤ 2 taps y ahí llega el pulgar. La barra lleva `pb-[env(safe-area-inset-bottom)]` — sin eso el indicador del iPhone le queda encima.
-- **El logout vive en `src/layout/Salir.tsx`**, en el encabezado en celular y al pie del rail en desktop. Ya no está suelto en la home.
+- **El logout vive en `src/layout/Salir.tsx`**, en el encabezado en celular y al pie del rail en desktop. Ya no está suelto en la home. **`IrAAjustes.tsx` lo acompaña** desde la etapa 5, en esos mismos dos lugares.
 - El 404 es del cliente: nginx nunca devuelve uno propio, porque el fallback de SPA manda cualquier ruta al `index.html`.
 
 Los módulos se distinguen **por ícono, no por color** (`sistema-de-diseno.md` §4): ningún ítem de la barra lleva color propio, solo activo (`primary`) o inactivo (`muted-foreground`).
@@ -146,6 +146,53 @@ Lo que no es obvio y se rompe si se toca de memoria:
 - **El borrado es físico y el completar es lo reversible.** Lo que se archiva son las notas; una tarea borrada es una que no había que hacer.
 - **`useBorrarTarea` saca la tarea de la cache antes de invalidar.** Se borra desde la pantalla de la propia tarea, con su `useTarea` todavía montado: invalidar `['tareas']` entera la marca vieja y la vuelve a pedir, y ese `GET` solo puede terminar en 404. Notas y finanzas todavía tienen el patrón viejo.
 
+## Home (`src/paginas/Inicio.tsx`)
+
+La pantalla que cierra el proyecto (HU-H1 a H5): si para empezar el día hay que entrar a otro lado, la etapa 5 no sirvió.
+
+- **No tiene módulo propio ni endpoint propio.** Se arma con `useAgenda`, `useResumen` y `useNotas`, que ya existían, y con el contexto del pomodoro. Como las claves son las mismas de cada módulo, abrir la home deja el módulo cargado y viceversa; un `/api/home` habría sido una cuarta consulta con la misma información y una invalidación más de la que acordarse.
+- **El orden es el de la mañana, no el de los módulos**: primero lo que hay que hacer hoy, después lo que se anota al pasar (gasto y pomodoro), y al final lo que se mira de vez en cuando.
+- **Muestra lo vencido y lo de hoy, nada más.** Reusa `Grupo` e `ItemTarea`, así que se completa desde ahí y la tarea desaparece sola al invalidarse `['tareas']`.
+- **El gasto del mes va en `foreground`, sin color y sin signo**: `egreso` está reservado para los totales del resumen y para un balance negativo (sistema-de-diseno.md §4).
+- **El widget flotante del pomodoro se esconde en la home**, como en `/pomodoro`: la pantalla ya muestra la fase y el tiempo (RF-H3), y taparla con un widget que dice lo mismo es ruido.
+
+## Vínculos (`src/vinculos/`)
+
+RF-N7, RF-T6 y RF-X2. Mismo reparto que el resto: `vinculos.ts` es dominio puro —los esquemas copiados de `api/README.md`, el ícono y la ruta de cada tipo—, `consultas.ts` habla con la API y el resto son vistas. **No tiene pantalla**: `<Vinculos de={...} />` se monta al pie del detalle de una nota, una tarea y un movimiento, que son las tres entidades vinculables.
+
+- **Un vínculo no tiene dirección** y por eso el bloque es el mismo en las tres pantallas: lo que se muestra es siempre el otro extremo.
+- **El tipo se distingue por ícono, no por color** (sistema-de-diseno.md §4): son los mismos íconos de la barra de navegación. Un color por módulo competiría con lo semántico.
+- **La clave de cache es `['vinculos']` entera.** Crear un vínculo desde una nota deja vieja la lista de la tarea del otro lado; invalidar por extremo obligaría a saber cuál es el otro en cada mutación.
+- **El selector se abre con resultados**: sin escribir nada trae lo último de cada módulo, que es lo que uno quiere vincular casi siempre — la tarea que acaba de anotar, el gasto que acaba de cargar. Y **queda abierto después de vincular**, porque vincular dos cosas seguidas es un gesto solo.
+- **Desvincular no confirma.** No se pierde nada: las dos entidades siguen ahí y volver a vincularlas son dos taps. Es lo contrario del borrado de una nota.
+- La fila tiene dos destinos —el vínculo abre la entidad, la cruz lo borra—, así que se repite la solución de la tarjeta de una nota: el link cubre la fila con un `::after` y la cruz va encima con `z-10`.
+
+## Búsqueda global (`src/busqueda/`)
+
+RF-X1: notas y tareas, no movimientos (alcance §5.6). Se entra desde la lupa de la home; en la barra de navegación no cabe un sexto ítem y buscar no es un módulo.
+
+- **El texto vive en la URL** (`?q=`), como los filtros del listado de notas: el botón atrás deshace la búsqueda en vez de salir de la pantalla.
+- **Los resultados se dibujan con los componentes de cada módulo** —`ListaNotas` e `ItemTarea`—, así que desde los resultados se completa una tarea sin abrirla. Una lista propia habría dado dos formas distintas de mostrar lo mismo.
+- El campo se autoenfoca: se entra a esa pantalla para escribir.
+
+**`src/components/Buscador.tsx`** es el campo con debounce de 300 ms. Vivía en `notas/` y subió a `components/` en la etapa 5, cuando la búsqueda global y el selector de vínculos pidieron el mismo control — el mismo camino que hizo `SelectorMes`. El valor vive afuera (en la URL, o en un `useState` en el selector).
+
+## Tema (`src/tema/`)
+
+RF-X4. La clase `dark` en `<html>` es lo que cambia todos los tokens a la vez, y por eso ningún componente escribe una variante `dark:`.
+
+- **Son tres opciones y el default es "Sistema"**, no un interruptor: es lo que hace que la app se ponga oscura de noche sin acordarse de tocar nada. La preferencia es de cada dispositivo (`localStorage`).
+- **`index.html` repite la lógica en tres líneas, a propósito.** Es lo único duplicado del proyecto: sin ese script, la clase se pone recién cuando arrancó el bundle y cargar la app en oscuro muestra un fogonazo claro en cada carga.
+- **Los dos `<meta name="theme-color">` se actualizan por JS.** Se distinguen por `prefers-color-scheme`, que es correcto hasta que existe un toggle: elegir "oscuro" con el sistema en claro dejaría la barra del navegador blanca. Se les escribe el mismo valor a los dos.
+- El listener de `prefers-color-scheme` se instala una vez en `main.tsx` y no en un componente: con el tema en "sistema", el cambio tiene que aplicarse esté en la pantalla que esté.
+- Los dos hex de `tema.ts` son la única excepción a "ningún color se escribe suelto": un `<meta>` no puede leer una variable de CSS.
+
+## Ajustes (`src/paginas/Ajustes.tsx`)
+
+El tema y el export, detrás del engranaje del encabezado (`layout/IrAAjustes.tsx`). No están en la barra de navegación: son dos cosas que se tocan una vez cada tanto y la barra es para los cinco destinos de todos los días.
+
+**El export son dos `<a>` y no dos `fetch`** (RF-X3). El backend contesta con `Content-Disposition: attachment`, así que la descarga la maneja el navegador y la cookie la adjunta él; con `fetch` habría que armar un Blob y un `<a download>` sintético para terminar en el mismo lugar.
+
 ## Fechas y componentes compartidos
 
 **`src/dominio/fechas.ts`** son las fechas civiles (`YYYY-MM-DD`) de `transaction.date` y `task.due_date`. Vive en `dominio/` —al lado de `colores.ts`— porque finanzas y tareas cortan por mes con las mismas funciones: entró con finanzas en la etapa 3 y subió ahí al llegar tareas, que si no tendría que importar del módulo de al lado.
@@ -154,7 +201,7 @@ Lo que no es obvio y se rompe si se toca de memoria:
 
 **Y tampoco `Date.UTC` para después formatear.** Es la misma trampa del otro lado y es la que tenía `correrMes`: construir el 1 de septiembre en UTC y formatearlo en local devuelve agosto, así que el selector de mes no avanzaba y retrocedía de a dos. Si el resultado se va a leer con `format`, la fecha se construye en local (`new Date(anio, mes, dia)`); si se va a leer con `toISOString`, en UTC (`sumarDias`). Los dos extremos en el mismo marco, siempre.
 
-**`src/components/SelectorMes.tsx`** es el mismo control en el listado de movimientos, el resumen y el calendario. Está en `components/` y no en `components/ui/`: eso último es shadcn copiado, esto es del proyecto.
+**`src/components/SelectorMes.tsx`** es el mismo control en el listado de movimientos, el resumen y el calendario, y **`src/components/Buscador.tsx`** es el campo de búsqueda del listado de notas, de la búsqueda global y del selector de vínculos. Están en `components/` y no en `components/ui/`: eso último es shadcn copiado, esto es del proyecto.
 
 ## Sesión y llamadas a la API
 
@@ -178,7 +225,7 @@ Están tomadas en `stack.md` §3 y §6. No se "resuelven" instalando una librer�
 - **Calendario: grilla propia** con `date-fns`. Una grilla mensual con tareas por día son ~80 líneas; FullCalendar está descartado.
 - **Fechas:** `date-fns` + `TZDate` de `@date-fns/tz` con `America/Argentina/Cordoba` fija (RNF-D2). Nada de Luxon, Moment ni dayjs.
 - **Componentes:** Tailwind 4 (vía `@tailwindcss/vite`) + shadcn/ui **copiado al repo**, no instalado como dependencia. Material UI y Chakra están descartados por bundle y runtime de estilos.
-- **Dark mode** por clase `dark` en `<html>` (RF-X4). Los valores de los dos temas ya están definidos; el toggle es de la etapa 5.
+- **Dark mode** por clase `dark` en `<html>` (RF-X4), con el toggle de la etapa 5 en `/ajustes`. Ver la sección de tema.
 - **Markdown:** `react-markdown` + `remark-gfm`. RF-N2 pide editor de **texto plano con preview**: nada de TipTap ni WYSIWYG.
 - **Drag & drop** (`@dnd-kit/core`) es solo desktop y entró *después* de que la edición de fecha por formulario ya cumpliera la HU (RF-T5). Ver la sección de tareas.
 - **Montos** en centavos como enteros: la conversión a pesos es de presentación.

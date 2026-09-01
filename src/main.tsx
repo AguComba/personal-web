@@ -4,8 +4,14 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { ErrorApi } from '@/api/cliente.ts'
 import { claveSesion } from '@/auth/sesion.ts'
+import { iniciarTema } from '@/tema/tema.ts'
 import App from './App.tsx'
 import './index.css'
+
+// RF-X4. Antes de renderizar: la clase `dark` ya la puso el script de
+// `index.html`, y esto la confirma y engancha el cambio de tema del sistema
+// para el resto de la sesión.
+iniciarTema()
 
 // La cookie dura 30 días y se puede revocar rotando el secreto en la Pi: en
 // algún momento una petición cualquiera va a volver 401. Cuando pasa, la app

@@ -28,6 +28,16 @@ export type ValorPomodoro = {
   configurar: (configuracion: Configuracion) => void
 }
 
+/**
+ * Si hay una sesión que mostrar: arrancada y sin terminar, aunque esté en pausa.
+ *
+ * Lo usan el widget flotante y la home (RF-H3), que muestran el estado solo
+ * cuando existe: un rincón con "Foco 50:00" sin haber arrancado nada no dice
+ * nada, y es lo mismo que ver la pantalla del pomodoro sin abrirla.
+ */
+export const enCurso = ({ corriendo, progreso, terminado }: ValorPomodoro) =>
+  !terminado && (corriendo || progreso > 0)
+
 const ContextoPomodoro = createContext<ValorPomodoro | null>(null)
 
 export const usePomodoro = () => {

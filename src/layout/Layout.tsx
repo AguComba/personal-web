@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router'
 import { Flotante } from '@/pomodoro/Flotante.tsx'
+import { IrAAjustes } from './IrAAjustes.tsx'
 import { Navegacion } from './Navegacion.tsx'
 import { Salir } from './Salir.tsx'
 
@@ -21,7 +22,11 @@ export const Layout = () => (
         rail. Sticky para que cerrar sesión no obligue a subir del todo. */}
     <header className="sticky top-0 z-10 flex items-center justify-between border-border border-b bg-card px-4 py-2 md:hidden">
       <p className="font-medium text-lg">personal</p>
-      <Salir />
+
+      <div className="flex items-center">
+        <IrAAjustes />
+        <Salir />
+      </div>
     </header>
 
     <Flotante />

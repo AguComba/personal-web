@@ -3,18 +3,8 @@ import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } f
 import { Link, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button.tsx'
 import { cn } from '@/lib/utils.ts'
-import { usePomodoro } from './contexto.ts'
-import { type Fase, formatear } from './pomodoro.ts'
-
-const textoDeFase: Record<Fase, string> = {
-  foco: 'text-foco',
-  descanso: 'text-descanso',
-}
-
-const nombreDeFase: Record<Fase, string> = {
-  foco: 'Foco',
-  descanso: 'Descanso',
-}
+import { enCurso, usePomodoro } from './contexto.ts'
+import { formatear, NOMBRE_DE_FASE, TEXTO_DE_FASE } from './pomodoro.ts'
 
 type Posicion = { x: number; y: number }
 
@@ -58,10 +48,13 @@ const acotar = (valor: number, min: number, max: number) =>
  */
 export const Flotante = () => {
   const { pathname } = useLocation()
-  const { corriendo, fase, iniciar, pausar, progreso, reiniciar, restante, terminado } =
-    usePomodoro()
+  const pomodoro = usePomodoro()
+  const { corriendo, fase, iniciar, pausar, reiniciar, restante } = pomodoro
 
-  const visible = pathname !== '/pomodoro' && !terminado && (corriendo || progreso > 0)
+  // Se esconde en las dos pantallas que ya muestran la sesión: `/pomodoro`, que
+  // tiene el reloj grande, y la home, que muestra el estado por RF-H3. Tapar
+  // con un widget flotante lo mismo que la pantalla ya dice es ruido.
+  const visible = pathname !== '/pomodoro' && pathname !== '/' && enCurso(pomodoro)
 
   const contenedor = useRef<HTMLDivElement>(null)
   const [posicion, setPosicion] = useState(leerPosicion)
@@ -155,8 +148,8 @@ export const Flotante = () => {
       </div>
 
       <Link to="/pomodoro" className="flex flex-col leading-tight pr-2">
-        <span className={cn('font-medium text-xs', textoDeFase[fase])}>
-          {nombreDeFase[fase]}
+        <span className={cn('font-medium text-xs', TEXTO_DE_FASE[fase])}>
+          {NOMBRE_DE_FASE[fase]}
           {corriendo ? '' : ' en pausa'}
         </span>
         <span className="font-medium text-lg tabular-nums">{formatear(restante)}</span>

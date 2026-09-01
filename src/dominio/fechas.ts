@@ -54,6 +54,9 @@ export const mesAnterior = (mes: string) => correrMes(mes, -1)
 
 export const mesSiguiente = (mes: string) => correrMes(mes, 1)
 
+/** El mes solo, sin año: `'2026-08'` → `'agosto'`. Es el que va en la home. */
+export const nombreDeMes = (mes: string) => format(mesDeTexto(mes), 'MMMM', { locale: es })
+
 /** El encabezado del selector de mes: `'2026-08'` → `'agosto 2026'`. */
 export const etiquetaDeMes = (mes: string) => format(mesDeTexto(mes), 'MMMM yyyy', { locale: es })
 
@@ -68,6 +71,14 @@ export const fechaCorta = (fecha: string) => {
     ? format(dia, 'd MMM', { locale: es })
     : format(dia, 'd MMM yyyy', { locale: es })
 }
+
+/**
+ * El día de hoy escrito entero, con el día de la semana: `'domingo 31 de
+ * agosto'`. Es el subtítulo de la home (HU-H1) y por eso no lleva el año — en
+ * la pantalla que dice "Hoy", el año no agrega nada.
+ */
+export const fechaConDia = (fecha: string) =>
+  format(deTexto(fecha), "EEEE d 'de' MMMM", { locale: es })
 
 /** La fecha completa, para el `title` de un `<time>`. */
 export const fechaLarga = (fecha: string) =>
