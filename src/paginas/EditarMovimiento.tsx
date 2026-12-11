@@ -1,6 +1,6 @@
-import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
+import { Encabezado } from '@/components/Encabezado.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import {
   useBorrarMovimiento,
@@ -10,16 +10,20 @@ import {
 } from '@/finanzas/consultas.ts'
 import { Cargando, ErrorDeCarga } from '@/finanzas/estados.tsx'
 import { FormularioMovimiento, type ValoresMovimiento } from '@/finanzas/FormularioMovimiento.tsx'
-import { Vinculos } from '@/vinculos/Vinculos.tsx'
 
 /**
  * RF-F1 (alta completa) y RF-F6 (edición y borrado). Una sola pantalla para las
- * dos, como `EditarNota`: los campos son los mismos y lo único que cambia es de
- * dónde salen los valores iniciales.
+ * dos: los campos son los mismos y lo único que cambia es de dónde salen los
+ * valores iniciales.
+ *
+ * Es la única pantalla a la que no se llega desde la barra, y por eso la única
+ * con "volver". Volver usa el historial y no una ruta fija: así se vuelve a la
+ * lista como estaba (mes, filtros, búsqueda) o a la home, según de dónde se vino.
  */
 export const EditarMovimiento = () => {
   const { id } = useParams()
   const navegar = useNavigate()
+  const { key } = useLocation()
 
   const editando = id !== undefined
   const movimiento = useMovimiento(editando ? Number(id) : null)
@@ -27,7 +31,9 @@ export const EditarMovimiento = () => {
   const crear = useCrearMovimiento()
   const guardar = useGuardarMovimiento()
 
-  const volver = () => navegar('/finanzas/movimientos')
+  // react-router marca con `key === 'default'` la primera entrada de la app:
+  // si se entró directo por URL, no hay un "atrás" propio y se va a la lista.
+  const volver = () => (key === 'default' ? navegar('/movimientos') : navegar(-1))
 
   const enviar = (valores: ValoresMovimiento) => {
     if (editando) guardar.mutate({ id: Number(id), ...valores }, { onSuccess: volver })
@@ -42,15 +48,10 @@ export const EditarMovimiento = () => {
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <Link
-        to="/finanzas/movimientos"
-        className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-muted-foreground text-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
-        Movimientos
-      </Link>
-
-      <h1 className="font-medium text-xl">{editando ? 'Editar movimiento' : 'Nuevo movimiento'}</h1>
+      <Encabezado
+        titulo={editando ? 'Editar movimiento' : 'Nuevo movimiento'}
+        volver={{ to: '/movimientos', etiqueta: 'Movimientos' }}
+      />
 
       {editando && movimiento.isPending && <Cargando />}
 
@@ -74,11 +75,6 @@ export const EditarMovimiento = () => {
             error={mutacion.error?.message}
           />
 
-          {/* RF-X2: un vínculo se ve desde los dos lados, así que un gasto
-              vinculado desde una nota tiene que mostrarla acá. Solo editando:
-              en el alta el movimiento todavía no existe. */}
-          {movimiento.data && <Vinculos de={{ tipo: 'movimiento', id: movimiento.data.id }} />}
-
           {movimiento.data && <Borrado id={movimiento.data.id} onBorrado={volver} />}
         </>
       )}
@@ -88,8 +84,7 @@ export const EditarMovimiento = () => {
 
 /**
  * Confirma en el lugar y no en un diálogo: una pregunta de dos opciones no
- * justifica traer `@radix-ui/react-dialog` (stack.md §7). Es el mismo criterio
- * que el borrado de una nota.
+ * justifica traer `@radix-ui/react-dialog` (stack.md §7).
  */
 const Borrado = ({ id, onBorrado }: { id: number; onBorrado: () => void }) => {
   const [confirmando, setConfirmando] = useState(false)

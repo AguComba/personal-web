@@ -1,221 +1,209 @@
-import { Plus, Search, Timer } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Button } from '@/components/ui/button.tsx'
-import { fechaConDia, hoy, mesActual, nombreDeMes } from '@/dominio/fechas.ts'
-import { useResumen } from '@/finanzas/consultas.ts'
+import { LinkDeSeccion, Seccion } from '@/components/Encabezado.tsx'
+import { fondoDeColor } from '@/dominio/colores.ts'
+import { mesActual, nombreDeMes } from '@/dominio/fechas.ts'
+import { Barra } from '@/finanzas/Barra.tsx'
+import { CargaRapida } from '@/finanzas/CargaRapida.tsx'
+import { useMovimientos, useRapido, useResumen, useRitmo } from '@/finanzas/consultas.ts'
 import { formatearMonto } from '@/finanzas/dinero.ts'
+import { Cargando, ErrorDeCarga } from '@/finanzas/estados.tsx'
+import type { Resumen } from '@/finanzas/finanzas.ts'
+import { GraficoRitmo } from '@/finanzas/GraficoRitmo.tsx'
+import { ListaMovimientos } from '@/finanzas/ListaMovimientos.tsx'
+import { SinDatos } from '@/finanzas/SinDatos.tsx'
 import { cn } from '@/lib/utils.ts'
-import { useNotas } from '@/notas/consultas.ts'
-import { ListaNotas } from '@/notas/ListaNotas.tsx'
-import { enCurso, usePomodoro } from '@/pomodoro/contexto.ts'
-import { formatear, NOMBRE_DE_FASE, TEXTO_DE_FASE } from '@/pomodoro/pomodoro.ts'
-import { useAgenda } from '@/tareas/consultas.ts'
-import { Grupo } from '@/tareas/Grupo.tsx'
 
-/** Cuántas notas entran sin empujar el resto de la home fuera de pantalla. */
-const NOTAS_EN_LA_HOME = 3
+/** Cuántas categorías y cuántos movimientos muestra el tablero. */
+const TOPE_CATEGORIAS = 5
+const TOPE_MOVIMIENTOS = 5
 
 /**
- * La home "Hoy" (HU-H1 a H5): la pantalla que reemplaza el hábito de abrir
- * cuatro apps. Es la que cierra la etapa 5 y, con eso, el proyecto: si para
- * empezar el día hay que entrar a otro lado, no sirvió.
+ * La entrada a la app: **la carga rápida arriba y cómo vengo en el mes abajo**.
  *
- * **No tiene endpoint propio.** Se arma con la agenda, el resumen del mes y el
- * listado de notas, que ya existían y ya están en la cache de sus módulos: abrir
- * la home deja el módulo de tareas cargado y viceversa. Un `/api/home` habría
- * sido una cuarta consulta que devuelve lo mismo, con una invalidación más de
- * la que acordarse en cada mutación.
+ * Hasta la etapa 5 eran dos pantallas: `/finanzas` era la carga rápida sola y
+ * para saber cómo venía el mes había que ir a Resumen, que son números de un mes
+ * cerrado. La carga sigue primera y sin cambios —es lo que se hace veinte veces
+ * por semana y no puede costar un tap más (RF-F2, P4)—, pero al cargar un gasto
+ * ahora se ve en el acto dónde deja el mes.
  *
- * El orden es el de la mañana y no el de los módulos: primero lo que hay que
- * hacer hoy, después lo que se anota al pasar (el gasto, el pomodoro), y al
- * final lo que se mira de vez en cuando.
+ * En desktop son dos columnas: a la izquierda lo que se hace (cargar, revisar lo
+ * último), a la derecha lo que se mira.
+ *
+ * No tiene endpoint propio: se arma con `rapido`, `resumen`, `ritmo` y
+ * `movimientos`, con las mismas claves que el resto de las pantallas, así que
+ * cargar un gasto acá actualiza todo solo (`useInvalidarFinanzas`).
  */
-export const Inicio = () => (
-  <div className="mx-auto max-w-2xl space-y-6">
-    <header className="flex items-start justify-between gap-3">
-      <div>
-        <h1 className="font-medium text-xl">Hoy</h1>
-        {/* En español el día de la semana va en minúscula; acá arranca una
-            línea, así que la primera letra sube. */}
-        <p className="text-muted-foreground text-sm first-letter:uppercase">{fechaConDia(hoy())}</p>
-      </div>
-
-      {/* RF-X1: la búsqueda global se entra desde acá. En la barra de
-          navegación no cabe un sexto ítem, y buscar no es un módulo. */}
-      <Button asChild variant="ghost" size="icon" aria-label="Buscar">
-        <Link to="/buscar">
-          <Search aria-hidden />
-        </Link>
-      </Button>
-    </header>
-
-    <Atajos />
-    <Pendientes />
-    <GastoDelMes />
-    <UltimasNotas />
-  </div>
-)
-
-/**
- * RF-H2 y RF-H3, las dos acciones que se hacen desde la home sin leer nada.
- *
- * La carga de gasto va como botón principal: es lo que se toca varias veces por
- * día y con esto queda a dos taps desde cualquier pantalla (P4). El pomodoro,
- * al lado, muestra la fase y el tiempo restante **si hay una sesión** — es lo
- * que pide RF-H3 y lo que hace que en la home no haga falta el widget flotante.
- */
-const Atajos = () => {
-  const pomodoro = usePomodoro()
-  const activo = enCurso(pomodoro)
+export const Inicio = () => {
+  const mes = mesActual()
+  const rapido = useRapido()
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <Button asChild className="min-h-14">
-        <Link to="/finanzas">
-          <Plus aria-hidden />
-          Cargar gasto
-        </Link>
-      </Button>
+    <div className="mx-auto max-w-5xl space-y-6">
+      <h1 className="sr-only">Inicio</h1>
 
-      <Button asChild variant="outline" className="min-h-14">
-        <Link to="/pomodoro">
-          <Timer aria-hidden />
-          {activo ? (
-            <span className="flex items-baseline gap-2">
-              <span className={cn('font-medium', TEXTO_DE_FASE[pomodoro.fase])}>
-                {NOMBRE_DE_FASE[pomodoro.fase]}
-                {pomodoro.corriendo ? '' : ' en pausa'}
-              </span>
-              <span className="tabular-nums">{formatear(pomodoro.restante)}</span>
-            </span>
-          ) : (
-            'Pomodoro'
-          )}
-        </Link>
-      </Button>
+      {rapido.isPending && <Cargando />}
+
+      {rapido.error && (
+        <ErrorDeCarga mensaje={rapido.error.message} onReintentar={() => rapido.refetch()} />
+      )}
+
+      {rapido.data &&
+        (rapido.data.cuentas.length === 0 ? (
+          <div className="mx-auto max-w-2xl">
+            <SinDatos />
+          </div>
+        ) : (
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            <div className="space-y-6">
+              <Seccion titulo="Cargar un gasto">
+                <CargaRapida rapido={rapido.data} />
+
+                {rapido.data.categorias.length === 0 && (
+                  <p className="text-muted-foreground text-sm">
+                    No hay categorías de egreso todavía.{' '}
+                    <Link to="/ajustes" className="underline underline-offset-4">
+                      Creá una
+                    </Link>
+                    .
+                  </p>
+                )}
+              </Seccion>
+
+              <Ultimos mes={mes} />
+            </div>
+
+            <div className="space-y-6">
+              <ComoVengo mes={mes} />
+              <EnQueSeVa mes={mes} />
+            </div>
+          </div>
+        ))}
     </div>
   )
 }
 
 /**
- * RF-H1: lo vencido y lo de hoy, con la casilla para completarlo sin entrar a
- * ningún lado. Son los mismos montones de la agenda —`Grupo` y su `ItemTarea`—,
- * así que completar acá invalida `['tareas']` y la tarea desaparece sola.
- *
- * Lo de mañana y lo que no tiene fecha no está: la home es hoy. Para el resto,
- * "Ver todas".
+ * Los números del mes y el ritmo. **Lo gastado va grande y en `foreground`**:
+ * es la pregunta de todos los días, y pintarlo de `egreso` lo haría alarma
+ * permanente. El color queda para el balance cuando es negativo, como en los
+ * totales del resumen (sistema-de-diseno.md §4).
  */
-const Pendientes = () => {
-  const agenda = useAgenda()
-
-  const vencidas = agenda.data?.vencidas ?? []
-  const deHoy = agenda.data?.deHoy ?? []
+const ComoVengo = ({ mes }: { mes: string }) => {
+  const resumen = useResumen(mes)
+  const ritmo = useRitmo(mes)
 
   return (
-    <Bloque titulo="Tareas" ruta="/tareas" verTodo="Ver todas">
-      {agenda.isPending && <p className="text-muted-foreground text-sm">Cargando…</p>}
-
-      {agenda.error && (
-        <p role="alert" className="text-destructive text-sm">
-          {agenda.error.message}
-        </p>
-      )}
-
-      {agenda.data && vencidas.length === 0 && deHoy.length === 0 && (
-        <p className="text-muted-foreground text-sm">No tenés nada para hoy.</p>
-      )}
-
-      {agenda.data && (
-        <div className="space-y-4">
-          <Grupo titulo="Vencidas" tareas={vencidas} hoy={agenda.data.hoy} vencido />
-          <Grupo titulo="Hoy" tareas={deHoy} hoy={agenda.data.hoy} />
-        </div>
-      )}
-    </Bloque>
+    <Seccion
+      titulo={`Cómo vengo en ${nombreDeMes(mes)}`}
+      accion={<LinkDeSeccion to="/resumen">Ver resumen</LinkDeSeccion>}
+    >
+      {resumen.data && <Numeros resumen={resumen.data} />}
+      {ritmo.data && <GraficoRitmo ritmo={ritmo.data} />}
+      {(resumen.isPending || ritmo.isPending) && <Cargando />}
+    </Seccion>
   )
 }
 
+const Numeros = ({ resumen }: { resumen: Resumen }) => (
+  <dl className="grid grid-cols-2 gap-4">
+    <div className="col-span-2 space-y-0.5">
+      <dt className="text-muted-foreground text-xs">Gastado</dt>
+      <dd className="font-semibold text-2xl tabular-nums tracking-tight">
+        {formatearMonto(Math.max(resumen.egresos, 0))}
+      </dd>
+    </div>
+    <div className="space-y-0.5">
+      <dt className="text-muted-foreground text-xs">Ingresos</dt>
+      <dd className="font-medium tabular-nums">{formatearMonto(resumen.ingresos)}</dd>
+    </div>
+    <div className="space-y-0.5">
+      <dt className="text-muted-foreground text-xs">Balance</dt>
+      <dd className={cn('font-medium tabular-nums', resumen.balance < 0 && 'text-egreso')}>
+        {formatearMonto(Math.abs(resumen.balance), { signo: resumen.balance < 0 ? -1 : 1 })}
+      </dd>
+    </div>
+  </dl>
+)
+
 /**
- * RF-H4: cuánto va gastado en el mes.
- *
- * **Va en `foreground` y sin signo**, no en rojo: `egreso` está reservado para
- * los totales del resumen y para un balance negativo (sistema-de-diseno.md §4).
- * Acá el número no se compara con nada, así que el color no distinguiría nada.
+ * Las categorías donde más se gastó en el mes, con la misma barra del desglose.
+ * Cinco y no todas: es un vistazo, el desglose entero está en Resumen. Las que
+ * quedaron "a favor" por un reintegro no entran: no son donde se va la plata.
  */
-const GastoDelMes = () => {
-  const mes = mesActual()
+const EnQueSeVa = ({ mes }: { mes: string }) => {
   const resumen = useResumen(mes)
 
+  const categorias = (resumen.data?.categorias ?? [])
+    .filter((c) => c.tipo === 'egreso' && c.total > 0)
+    .slice(0, TOPE_CATEGORIAS)
+
+  if (categorias.length === 0) return null
+
   return (
-    <Bloque titulo="Finanzas" ruta="/finanzas/resumen" verTodo="Ver el resumen">
-      <div className="rounded-lg border border-border bg-card p-4">
-        <p className="text-muted-foreground text-sm first-letter:uppercase">
-          Gastado en {nombreDeMes(mes)}
-        </p>
+    <Seccion
+      titulo="En qué se va"
+      accion={<LinkDeSeccion to={`/resumen?mes=${mes}`}>Ver todo</LinkDeSeccion>}
+    >
+      <ul className="space-y-3">
+        {categorias.map(({ id, nombre, color, total, porcentaje }) => (
+          <li key={id} className="space-y-1.5">
+            <Link
+              to={`/movimientos?mes=${mes}&categoria=${id}`}
+              className="flex items-baseline justify-between gap-3 rounded-sm text-sm hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <span
+                  className={cn('size-2.5 shrink-0 rounded-full', fondoDeColor[color])}
+                  aria-hidden
+                />
+                <span className="truncate">{nombre}</span>
+              </span>
+              <span className="shrink-0 space-x-2 tabular-nums">
+                <span className="text-muted-foreground text-xs">{porcentaje}%</span>
+                <span>{formatearMonto(total)}</span>
+              </span>
+            </Link>
+            <Barra porcentaje={porcentaje} color={color} />
+          </li>
+        ))}
+      </ul>
+    </Seccion>
+  )
+}
 
-        <p className="font-medium text-2xl tabular-nums">
-          {resumen.data ? formatearMonto(resumen.data.egresos) : '—'}
-        </p>
+/**
+ * Lo último que se cargó: es lo que se revisa después de cargar, y lo que se
+ * corrige. La lista va a sangre dentro de la tarjeta, sin el relleno de las
+ * otras secciones: las filas ya traen el suyo y el hover llega al borde.
+ */
+const Ultimos = ({ mes }: { mes: string }) => {
+  const movimientos = useMovimientos({ mes })
+  const ultimos = (movimientos.data ?? []).slice(0, TOPE_MOVIMIENTOS)
 
-        {resumen.error && (
-          <p role="alert" className="text-destructive text-sm">
-            {resumen.error.message}
-          </p>
-        )}
+  return (
+    <section className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="flex min-h-6 items-center justify-between gap-3 p-4">
+        <h2 className="font-medium text-muted-foreground text-sm">Últimos movimientos</h2>
+        <LinkDeSeccion to="/movimientos">Ver todos</LinkDeSeccion>
       </div>
-    </Bloque>
-  )
-}
 
-/** RF-H5: lo último que estuve escribiendo, para poder retomarlo. */
-const UltimasNotas = () => {
-  const notas = useNotas({ archivadas: false })
-  const ultimas = notas.data?.slice(0, NOTAS_EN_LA_HOME) ?? []
+      {movimientos.isPending && (
+        <p className="px-4 pb-4 text-muted-foreground text-sm">Cargando…</p>
+      )}
 
-  return (
-    <Bloque titulo="Notas" ruta="/notas" verTodo="Ver todas">
-      {notas.isPending && <p className="text-muted-foreground text-sm">Cargando…</p>}
-
-      {notas.error && (
-        <p role="alert" className="text-destructive text-sm">
-          {notas.error.message}
+      {movimientos.data && ultimos.length === 0 && (
+        <p className="px-4 pb-4 text-muted-foreground text-sm">
+          Todavía no hay movimientos este mes.
         </p>
       )}
 
-      {notas.data && ultimas.length === 0 && (
-        <p className="text-muted-foreground text-sm">Todavía no escribiste ninguna nota.</p>
+      {ultimos.length > 0 && (
+        <ListaMovimientos
+          movimientos={ultimos}
+          conFecha
+          className="rounded-none border-0 border-border border-t"
+        />
       )}
-
-      {ultimas.length > 0 && <ListaNotas notas={ultimas} />}
-    </Bloque>
+    </section>
   )
 }
-
-/** Un bloque de la home: su título, el link al módulo y lo que muestre. */
-const Bloque = ({
-  titulo,
-  ruta,
-  verTodo,
-  children,
-}: {
-  titulo: string
-  ruta: string
-  verTodo: string
-  children: ReactNode
-}) => (
-  <section className="space-y-2">
-    <div className="flex items-center justify-between gap-3">
-      <h2 className="font-medium text-sm">{titulo}</h2>
-
-      <Link
-        to={ruta}
-        className="rounded-md px-1 text-muted-foreground text-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {verTodo}
-      </Link>
-    </div>
-
-    {children}
-  </section>
-)

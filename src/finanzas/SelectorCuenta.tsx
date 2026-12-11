@@ -9,9 +9,8 @@ import type { Cuenta } from './finanzas.ts'
  * ponerla como un selector más le daría el mismo peso visual que al monto, que
  * es lo único que se escribe.
  *
- * Cambiarla despliega la lista **en el lugar**, sin diálogo. Es el mismo
- * criterio que el borrado de una nota: un menú de tres opciones no justifica
- * traer `@radix-ui/react-dialog` (stack.md §7).
+ * Cambiarla despliega la lista **en el lugar**, sin diálogo: un menú de tres
+ * opciones no justifica traer `@radix-ui/react-dialog` (stack.md §7).
  */
 export const SelectorCuenta = ({
   cuentas,

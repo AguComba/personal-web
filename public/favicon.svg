@@ -1,15 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <!-- Cuatro módulos (notas, finanzas, tareas, pomodoro) cruzados entre sí.
-       Los colores van en hex y no en tokens: un favicon se resuelve fuera del
-       documento, así que no ve las variables CSS. Es indigo-600 sobre blanco. -->
+  <!-- Tres barras que suben: la app es de finanzas desde la etapa 6, y antes
+       eran cuatro puntos cruzados (los cuatro módulos). Los colores van en hex
+       y no en tokens: un favicon se resuelve fuera del documento, así que no ve
+       las variables CSS. Es indigo-600 sobre blanco. -->
   <rect width="32" height="32" rx="7" fill="#4f46e5" />
-  <g stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".45">
-    <path d="M11 11h10M11 21h10M11 11v10M21 11v10M11 11l10 10" />
-  </g>
   <g fill="#ffffff">
-    <circle cx="11" cy="11" r="3.2" />
-    <circle cx="21" cy="11" r="3.2" />
-    <circle cx="11" cy="21" r="3.2" />
-    <circle cx="21" cy="21" r="3.2" />
+    <rect x="8.5" y="16" width="4" height="7" rx="1" />
+    <rect x="14" y="12" width="4" height="11" rx="1" />
+    <rect x="19.5" y="8" width="4" height="15" rx="1" />
   </g>
 </svg>

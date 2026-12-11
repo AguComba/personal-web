@@ -3,13 +3,13 @@ import { format, isSameYear, parse } from 'date-fns'
 import { es } from 'date-fns/locale'
 
 // Las **fechas civiles** (`YYYY-MM-DD`) del proyecto: no son instantes. Un gasto
-// pasó el 15 de agosto y una tarea vence ese día entero, no a las 03:00 UTC del
-// 16. Es el mismo formato que devuelve un `<input type="date">` y el mismo que
-// guarda la base, así que entre el campo y la API no hay ninguna conversión.
+// pasó el 15 de agosto, no a las 03:00 UTC del 16. Es el mismo formato que
+// devuelve un `<input type="date">` y el mismo que guarda la base, así que entre
+// el campo y la API no hay ninguna conversión.
 //
-// Vive en `dominio/` y no adentro de un módulo porque finanzas y tareas cortan
-// por mes con las mismas funciones. Entró con finanzas (etapa 3) y subió acá al
-// llegar tareas (etapa 4), que si no tendría que importar del módulo de al lado.
+// Vive en `dominio/` porque subió acá cuando tareas (etapa 4) también cortaba
+// por mes con estas funciones. Tareas se retiró en la etapa 6 y el archivo quedó
+// donde estaba: no es de un módulo, es del dominio.
 //
 // La trampa que estas funciones evitan es `new Date('2026-08-15')`, que es
 // medianoche **UTC** y en Córdoba se formatea como el 14. Una fecha civil se
@@ -57,6 +57,9 @@ export const mesSiguiente = (mes: string) => correrMes(mes, 1)
 /** El mes solo, sin año: `'2026-08'` → `'agosto'`. Es el que va en la home. */
 export const nombreDeMes = (mes: string) => format(mesDeTexto(mes), 'MMMM', { locale: es })
 
+/** El mes en tres letras, para el eje de la tendencia: `'2026-08'` → `'ago'`. */
+export const mesCorto = (mes: string) => format(mesDeTexto(mes), 'MMM', { locale: es })
+
 /** El encabezado del selector de mes: `'2026-08'` → `'agosto 2026'`. */
 export const etiquetaDeMes = (mes: string) => format(mesDeTexto(mes), 'MMMM yyyy', { locale: es })
 
@@ -73,20 +76,24 @@ export const fechaCorta = (fecha: string) => {
 }
 
 /**
- * El día de hoy escrito entero, con el día de la semana: `'domingo 31 de
- * agosto'`. Es el subtítulo de la home (HU-H1) y por eso no lleva el año — en
- * la pantalla que dice "Hoy", el año no agrega nada.
+ * El encabezado de un día en el listado: `'hoy'`, `'ayer'` o `'lunes 8 de
+ * diciembre'`. Lo que se busca al recorrer los gastos es "lo de hoy" y "lo de
+ * ayer"; para el resto, el día de la semana ayuda a ubicarse más que el número.
+ * Sin año: el listado es de un mes, y el mes está arriba.
  */
-export const fechaConDia = (fecha: string) =>
-  format(deTexto(fecha), "EEEE d 'de' MMMM", { locale: es })
+export const encabezadoDeDia = (fecha: string, referencia = hoy()) => {
+  if (fecha === referencia) return 'hoy'
+  if (fecha === sumarDias(referencia, -1)) return 'ayer'
+
+  return format(deTexto(fecha), "EEEE d 'de' MMMM", { locale: es })
+}
 
 /** La fecha completa, para el `title` de un `<time>`. */
 export const fechaLarga = (fecha: string) =>
   format(deTexto(fecha), "d 'de' MMMM 'de' yyyy", { locale: es })
 
 /**
- * Corre una fecha civil. Es lo que hay detrás de los atajos de reprogramación
- * de RF-T5 ("mañana", "en una semana").
+ * Corre una fecha civil.
  *
  * La aritmética va en UTC a propósito: los dos extremos son fechas civiles, no
  * instantes, así que no hay zona de la que preocuparse y `Date.UTC` normaliza
@@ -98,24 +105,4 @@ export const sumarDias = (fecha: string, dias: number) => {
   const dia = Number(fecha.slice(8, 10))
 
   return new Date(Date.UTC(anio, mes - 1, dia + dias)).toISOString().slice(0, 10)
-}
-
-/**
- * El día de la semana y el número, para el encabezado de un día: `'sáb 30'`.
- * Va en el panel del calendario, donde el mes ya está arriba.
- */
-export const diaYNumero = (fecha: string) => format(deTexto(fecha), 'EEE d', { locale: es })
-
-/**
- * La fecha de una tarea vista desde hoy (RF-T3): lo que se necesita saber de un
- * pendiente es si es para hoy, para mañana o para dentro de un mes, no su fecha
- * exacta. Las dos palabras evitan tener que hacer la cuenta mentalmente, que es
- * lo que uno hace igual al leer "3 sep".
- */
-export const fechaRelativa = (fecha: string, referencia = hoy()) => {
-  if (fecha === referencia) return 'hoy'
-  if (fecha === sumarDias(referencia, 1)) return 'mañana'
-  if (fecha === sumarDias(referencia, -1)) return 'ayer'
-
-  return fechaCorta(fecha)
 }

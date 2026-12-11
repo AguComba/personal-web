@@ -1,22 +1,43 @@
 import type { LucideIcon } from 'lucide-react'
-import { Download, Monitor, Moon, Sun } from 'lucide-react'
+import { Download, LogOut, Monitor, Moon, Sun } from 'lucide-react'
+import { useLogout } from '@/auth/sesion.ts'
+import { Encabezado, Seccion } from '@/components/Encabezado.tsx'
 import { Button } from '@/components/ui/button.tsx'
+import { AbmCategorias } from '@/finanzas/AbmCategorias.tsx'
+import { AbmCuentas } from '@/finanzas/AbmCuentas.tsx'
 import { cn } from '@/lib/utils.ts'
 import { type Tema, useTema } from '@/tema/tema.ts'
 
 /**
- * Lo que no es un módulo: cómo se ve la app (RF-X4) y cómo sacar los datos de
- * ella (RF-X3).
+ * Todo lo que se toca una vez cada tanto, en una sola pantalla: cuentas y
+ * categorías (RF-F3), el tema (RF-X4), el export (RF-X3) y cerrar sesión.
  *
- * Son las dos cosas que se tocan una vez y no todos los días, así que la
- * pantalla cuelga del engranaje del encabezado y no de la barra de navegación.
+ * Hasta la etapa 5 eran dos pantallas —`/finanzas/ajustes` y `/ajustes`, detrás
+ * de dos engranajes distintos— más el botón de salir en el encabezado. Con la
+ * app reducida a finanzas no había motivo para que siguieran separadas.
+ *
+ * En desktop, las dos listas van a la izquierda y lo demás a la derecha.
  */
 export const Ajustes = () => (
-  <div className="mx-auto max-w-2xl space-y-8">
-    <h1 className="font-medium text-xl">Ajustes</h1>
+  <div className="mx-auto max-w-5xl space-y-6">
+    <Encabezado titulo="Ajustes" />
 
-    <Apariencia />
-    <TusDatos />
+    <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
+      <div className="space-y-6">
+        <div className="rounded-xl border border-border bg-card p-4">
+          <AbmCuentas />
+        </div>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <AbmCategorias />
+        </div>
+      </div>
+
+      <div className="space-y-6">
+        <Apariencia />
+        <TusDatos />
+        <Sesion />
+      </div>
+    </div>
   </div>
 )
 
@@ -41,14 +62,7 @@ const Apariencia = () => {
   const { tema, cambiar } = useTema()
 
   return (
-    <section className="space-y-3">
-      <div>
-        <h2 className="font-medium">Apariencia</h2>
-        <p className="text-muted-foreground text-sm">
-          Se guarda en este dispositivo: el celular y la computadora pueden estar distintos.
-        </p>
-      </div>
-
+    <Seccion titulo="Apariencia">
       <div className="flex gap-2">
         {OPCIONES.map(({ tema: opcion, etiqueta, Icono }) => (
           <button
@@ -68,47 +82,53 @@ const Apariencia = () => {
           </button>
         ))}
       </div>
-    </section>
+
+      <p className="text-muted-foreground text-xs">
+        Se guarda en este dispositivo: el celular y la computadora pueden estar distintos.
+      </p>
+    </Seccion>
   )
 }
 
 /**
  * RF-X3 y el principio P5: los datos son míos y portables.
  *
- * **Son dos `<a>` y no dos `fetch`.** El backend contesta con
+ * **Es un `<a>` y no un `fetch`.** El backend contesta con
  * `Content-Disposition: attachment`, así que el navegador se encarga de la
  * descarga —con su barra de progreso y su carpeta— y la cookie de sesión la
- * adjunta él. Con `fetch` habría que armar un Blob y un `<a download>` sintético
- * para terminar en el mismo lugar.
+ * adjunta él.
  */
 const TusDatos = () => (
-  <section className="space-y-3">
-    <div>
-      <h2 className="font-medium">Tus datos</h2>
-      <p className="text-muted-foreground text-sm">
-        Todo lo que hay en la Pi, en un archivo. El JSON sirve para no perder nada; los `.md` se
-        abren en cualquier editor de notas.
-      </p>
-    </div>
-
-    <div className="flex flex-wrap gap-2">
-      <Button asChild variant="outline">
-        <a href="/api/export/json">
-          <Download aria-hidden />
-          Toda la base (JSON)
-        </a>
-      </Button>
-
-      <Button asChild variant="outline">
-        <a href="/api/export/notas.zip">
-          <Download aria-hidden />
-          Las notas (.md en un ZIP)
-        </a>
-      </Button>
-    </div>
-
-    <p className="text-muted-foreground text-xs">
-      El export incluye lo archivado: si no, no serviría de respaldo.
+  <Seccion titulo="Tus datos">
+    <p className="text-sm">
+      Cuentas, categorías y movimientos en un archivo JSON, con los montos en centavos para no
+      perder nada.
     </p>
-  </section>
+
+    <Button asChild variant="outline">
+      <a href="/api/export/json">
+        <Download aria-hidden />
+        Descargar (JSON)
+      </a>
+    </Button>
+  </Seccion>
 )
+
+/** Cerrar sesión: antes vivía en el encabezado y en el rail; ahora, acá. */
+const Sesion = () => {
+  const logout = useLogout()
+
+  return (
+    <Seccion titulo="Sesión">
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => logout.mutate()}
+        disabled={logout.isPending}
+      >
+        <LogOut aria-hidden />
+        Cerrar sesión
+      </Button>
+    </Seccion>
+  )
+}

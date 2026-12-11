@@ -9,18 +9,19 @@ import {
   movimientoSchema,
   rapidoSchema,
   resumenSchema,
+  ritmoSchema,
   semillaSchema,
+  tendenciaSchema,
 } from './finanzas.ts'
 
-// Los efectos del módulo: todo lo que habla con la API. El molde es
-// `src/notas/consultas.ts` — esquema, `queryFn` que parsea, y mutations que
-// invalidan lo que quedó viejo.
+// Los efectos del módulo: todo lo que habla con la API. Esquema, `queryFn` que
+// parsea, y mutations que invalidan lo que quedó viejo.
 
 /**
  * Todas las claves cuelgan de `['finanzas']` y se invalida la raíz entera.
  *
  * No es pereza: cargar un movimiento cambia el listado, el resumen, la
- * comparativa **y** `/rapido`, porque la cuenta por defecto y el orden de las
+ * comparativa, la tendencia, el ritmo **y** `/rapido`, porque la cuenta por defecto y el orden de las
  * categorías se derivan de los movimientos. Invalidar por partes sería más
  * código para ahorrar dos peticiones de kilobytes en una red local.
  */
@@ -183,7 +184,8 @@ export const useBorrarCategoria = () => {
 
 // ─── Movimientos (RF-F1, RF-F4, RF-F6) ───────────────────────────────────────
 
-export type FiltrosMovimientos = { mes: string; cuenta?: number; categoria?: number }
+/** Sin `mes` y con `q`, la API busca en todo el historial. */
+export type FiltrosMovimientos = { mes?: string; cuenta?: number; categoria?: number; q?: string }
 
 export const useMovimientos = (filtros: FiltrosMovimientos) =>
   useQuery({
@@ -281,4 +283,19 @@ export const useComparativa = (mes: string) =>
     queryFn: async () =>
       comparativaSchema.parse(await pedir(conParams('/finanzas/comparativa', { mes }))),
     placeholderData: (anterior) => anterior,
+  })
+
+// ─── Tendencia y ritmo (RF-F8, RF-F9) ────────────────────────────────────────
+
+export const useTendencia = (hasta: string, meses = 6) =>
+  useQuery({
+    queryKey: clave('tendencia', hasta, meses),
+    queryFn: async () =>
+      tendenciaSchema.parse(await pedir(conParams('/finanzas/tendencia', { hasta, meses }))),
+  })
+
+export const useRitmo = (mes: string) =>
+  useQuery({
+    queryKey: clave('ritmo', mes),
+    queryFn: async () => ritmoSchema.parse(await pedir(conParams('/finanzas/ritmo', { mes }))),
   })

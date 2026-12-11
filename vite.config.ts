@@ -29,7 +29,7 @@ export default defineConfig({
       manifest: {
         name: 'Personal',
         short_name: 'Personal',
-        description: 'Notas, finanzas, calendario y pomodoro en un solo lugar.',
+        description: 'Mis finanzas: gastos, ingresos y cómo vengo en el mes.',
         lang: 'es',
         start_url: '/',
         scope: '/',

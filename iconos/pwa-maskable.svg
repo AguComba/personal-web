@@ -4,9 +4,9 @@
        así que las esquinas redondeadas propias sobran y el fondo tiene que
        llegar al borde o quedan transparencias al recortar.
 
-       La marca ocupa el 51% central: su esquina más lejana cae a 11.6 del
-       centro y la zona segura del formato es un radio de 12.8 (el 40% del
-       lado). Entra, y por eso no hace falta reescalarla.
+       Las barras ocupan el centro: su esquina más lejana cae a ~11 del centro
+       y la zona segura del formato es un radio de 12.8 (el 40% del lado).
+       Entran, y por eso no hace falta reescalarlas.
 
        Este archivo también es la fuente del apple-touch-icon, que tampoco
        admite transparencia.
@@ -21,13 +21,9 @@
          rsvg-convert -w 180 -h 180 iconos/pwa-maskable.svg -o public/apple-touch-icon.png
   -->
   <rect width="32" height="32" fill="#4f46e5" />
-  <g stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".45">
-    <path d="M11 11h10M11 21h10M11 11v10M21 11v10M11 11l10 10" />
-  </g>
   <g fill="#ffffff">
-    <circle cx="11" cy="11" r="3.2" />
-    <circle cx="21" cy="11" r="3.2" />
-    <circle cx="11" cy="21" r="3.2" />
-    <circle cx="21" cy="21" r="3.2" />
+    <rect x="8.5" y="16" width="4" height="7" rx="1" />
+    <rect x="14" y="12" width="4" height="11" rx="1" />
+    <rect x="19.5" y="8" width="4" height="15" rx="1" />
   </g>
 </svg>

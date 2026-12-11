@@ -1,66 +1,78 @@
-import { ArrowLeft, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
+import { Encabezado } from '@/components/Encabezado.tsx'
 import { SelectorMes } from '@/components/SelectorMes.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { mesActual } from '@/dominio/fechas.ts'
+import { CampoBusqueda } from '@/finanzas/CampoBusqueda.tsx'
 import { useMovimientos } from '@/finanzas/consultas.ts'
-import { formatearMonto } from '@/finanzas/dinero.ts'
 import { Cargando, ErrorDeCarga } from '@/finanzas/estados.tsx'
 import { FiltrosMovimientos } from '@/finanzas/FiltrosMovimientos.tsx'
-import { type Movimiento, signoDe } from '@/finanzas/finanzas.ts'
-import { ListaMovimientos } from '@/finanzas/ListaMovimientos.tsx'
+import { type Movimiento, netoDe, textoDeNeto } from '@/finanzas/finanzas.ts'
+import { MovimientosAgrupados } from '@/finanzas/ListaMovimientos.tsx'
 
 /**
- * RF-F4.
+ * RF-F4 y RF-F10: el listado del mes, agrupado por día, y la búsqueda.
  *
- * **El mes y los filtros viven en la URL, no en un `useState`.** Es lo que hace
- * que el botón atrás del celular deshaga un filtro en vez de salir del módulo, y
- * que volver desde la edición de un movimiento devuelva la lista como estaba.
+ * **El mes, los filtros y la búsqueda viven en la URL, no en un `useState`.**
+ * Es lo que hace que el botón atrás del celular deshaga un filtro en vez de
+ * salir de la pantalla, y que volver desde la edición de un movimiento devuelva
+ * la lista como estaba.
+ *
+ * **Buscar cambia el alcance**: con texto, la búsqueda recorre todo el
+ * historial y no el mes —lo que se busca por nombre ("karting") casi nunca se
+ * sabe de qué mes era—, así que el selector de mes se esconde y los resultados
+ * se agrupan por mes. Los filtros de cuenta y categoría siguen aplicando.
  */
 export const Movimientos = () => {
   const [params, setParams] = useSearchParams()
 
+  const q = params.get('q') ?? ''
+  const buscando = q !== ''
   const mes = params.get('mes') ?? mesActual()
   const cuenta = params.get('cuenta') ? Number(params.get('cuenta')) : undefined
   const categoria = params.get('categoria') ? Number(params.get('categoria')) : undefined
 
-  const cambiar = (clave: string, valor?: string | number) => {
+  const cambiar = (cambios: Record<string, string | number | undefined>) => {
     const siguientes = new URLSearchParams(params)
-    if (valor === undefined || valor === '') siguientes.delete(clave)
-    else siguientes.set(clave, String(valor))
+    for (const [clave, valor] of Object.entries(cambios)) {
+      if (valor === undefined || valor === '') siguientes.delete(clave)
+      else siguientes.set(clave, String(valor))
+    }
 
     setParams(siguientes, { replace: true })
   }
 
-  const movimientos = useMovimientos({ mes, cuenta, categoria })
+  const movimientos = useMovimientos({
+    mes: buscando ? undefined : mes,
+    cuenta,
+    categoria,
+    q: buscando ? q : undefined,
+  })
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <Link
-          to="/finanzas"
-          className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-muted-foreground text-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <ArrowLeft className="size-4" aria-hidden />
-          Finanzas
-        </Link>
+      <Encabezado
+        titulo="Movimientos"
+        accion={
+          <Button asChild>
+            <Link to="/movimientos/nuevo">
+              <Plus aria-hidden />
+              Nuevo
+            </Link>
+          </Button>
+        }
+      />
 
-        <Button asChild>
-          <Link to="/finanzas/movimientos/nuevo">
-            <Plus aria-hidden />
-            Nuevo
-          </Link>
-        </Button>
-      </div>
+      <CampoBusqueda valor={q} onCambiar={(texto) => cambiar({ q: texto })} />
 
-      <h1 className="font-medium text-xl">Movimientos</h1>
-
-      <SelectorMes mes={mes} onCambiar={(nuevo) => cambiar('mes', nuevo)} />
+      {!buscando && <SelectorMes mes={mes} onCambiar={(nuevo) => cambiar({ mes: nuevo })} />}
 
       <FiltrosMovimientos
         cuenta={cuenta}
         categoria={categoria}
-        onCambiar={(clave, valor) => cambiar(clave, valor)}
+        onCambiar={(clave, valor) => cambiar({ [clave]: valor })}
+        onLimpiar={() => cambiar({ cuenta: undefined, categoria: undefined })}
       />
 
       {movimientos.isPending && <Cargando />}
@@ -74,11 +86,13 @@ export const Movimientos = () => {
 
       {movimientos.data &&
         (movimientos.data.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{vacio({ cuenta, categoria })}</p>
+          <p className="py-8 text-center text-muted-foreground text-sm">
+            {vacio({ buscando, filtrado: cuenta !== undefined || categoria !== undefined })}
+          </p>
         ) : (
           <>
-            <ListaMovimientos movimientos={movimientos.data} />
-            <Pie movimientos={movimientos.data} />
+            <Pie movimientos={movimientos.data} buscando={buscando} />
+            <MovimientosAgrupados movimientos={movimientos.data} por={buscando ? 'mes' : 'dia'} />
           </>
         ))}
     </div>
@@ -86,30 +100,36 @@ export const Movimientos = () => {
 }
 
 /** El mensaje de lista vacía dice por qué está vacía, que es lo único útil ahí. */
-const vacio = ({ cuenta, categoria }: { cuenta?: number; categoria?: number }) =>
-  cuenta || categoria
-    ? 'No hay movimientos de este mes con esos filtros.'
-    : 'No hay movimientos este mes.'
+const vacio = ({ buscando, filtrado }: { buscando: boolean; filtrado: boolean }) => {
+  if (buscando) return 'Ningún movimiento coincide con la búsqueda.'
+  if (filtrado) return 'No hay movimientos de este mes con esos filtros.'
+  return 'No hay movimientos este mes.'
+}
 
 /**
- * El saldo se suma acá y no en el backend a propósito: así respeta los filtros
- * sin un endpoint más. Son las mismas filas que ya están en pantalla.
+ * Cuántos y cuánto, arriba de la lista. El saldo se suma acá y no en el backend
+ * a propósito: así respeta los filtros y la búsqueda sin un endpoint más. Son
+ * las mismas filas que ya están en pantalla.
  *
  * Va en `foreground`: los tokens `ingreso` y `egreso` son de los totales del
- * resumen, no de una fila ni de un pie de lista.
+ * resumen, no de un subtotal filtrado.
  */
-const Pie = ({ movimientos }: { movimientos: Movimiento[] }) => {
-  const saldo = movimientos.reduce(
-    (suma, { monto, categoria, reintegro }) => suma + monto * signoDe(categoria.tipo, reintegro),
-    0,
-  )
-
+const Pie = ({ movimientos, buscando }: { movimientos: Movimiento[]; buscando: boolean }) => {
   return (
-    <p className="flex items-center justify-between gap-3 border-border border-t pt-3 text-muted-foreground text-sm">
-      <span>{movimientos.length === 1 ? '1 movimiento' : `${movimientos.length} movimientos`}</span>
-      <span className="tabular-nums text-foreground">
-        {formatearMonto(Math.abs(saldo), { signo: saldo < 0 ? -1 : 1 })}
+    <p className="flex items-center justify-between gap-3 text-muted-foreground text-sm">
+      <span>{cantidad(movimientos.length, buscando)}</span>
+      <span className="font-medium text-foreground tabular-nums">
+        {textoDeNeto(netoDe(movimientos))}
       </span>
     </p>
   )
+}
+
+/** La API corta una búsqueda sin mes en 200: si llegan 200, puede haber más. */
+const TOPE_DE_BUSQUEDA = 200
+
+const cantidad = (n: number, buscando: boolean) => {
+  if (!buscando) return n === 1 ? '1 movimiento' : `${n} movimientos`
+  if (n >= TOPE_DE_BUSQUEDA) return `Los ${n} más recientes`
+  return n === 1 ? '1 encontrado' : `${n} encontrados`
 }

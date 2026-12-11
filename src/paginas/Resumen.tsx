@@ -1,20 +1,28 @@
-import { ArrowLeft } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
+import { Encabezado, Seccion } from '@/components/Encabezado.tsx'
 import { SelectorMes } from '@/components/SelectorMes.tsx'
-import { mesActual } from '@/dominio/fechas.ts'
+import { etiquetaDeMes, mesActual } from '@/dominio/fechas.ts'
 import { Comparativa } from '@/finanzas/Comparativa.tsx'
-import { useComparativa, useResumen } from '@/finanzas/consultas.ts'
+import { useComparativa, useResumen, useTendencia } from '@/finanzas/consultas.ts'
 import { Desglose } from '@/finanzas/Desglose.tsx'
 import { Cargando, ErrorDeCarga } from '@/finanzas/estados.tsx'
+import { GraficoTendencia } from '@/finanzas/GraficoTendencia.tsx'
 import { TotalesDelMes } from '@/finanzas/TotalesDelMes.tsx'
 
+/** Cuántos meses muestra la tendencia. Seis entran en un celular sin scroll. */
+const MESES_DE_TENDENCIA = 6
+
 /**
- * RF-F5 y RF-F7 en una sola pantalla: son la misma pregunta —cómo cerró el
- * mes— mirada de dos maneras, y separarlas obligaría a cambiar de pantalla para
- * comparar el número que se acaba de leer.
+ * RF-F5, RF-F7 y RF-F8: cómo cerró un mes, cómo vienen los últimos y qué
+ * cambió contra el anterior. Son la misma pregunta mirada de tres maneras, y
+ * separarlas obligaría a cambiar de pantalla para comparar el número que se
+ * acaba de leer.
  *
- * Las dos consultas salen en paralelo; el resumen se muestra apenas llega, sin
- * esperar a la comparativa.
+ * **La tendencia termina siempre en el mes en curso**, no en el elegido: si
+ * siguiera al mes elegido, tocar una barra correría el gráfico entero debajo del
+ * dedo. Tocar un mes lo elige para el resto de la pantalla, como el selector.
+ *
+ * Las consultas salen en paralelo; cada bloque se muestra apenas llega.
  */
 export const Resumen = () => {
   const [params, setParams] = useSearchParams()
@@ -28,45 +36,55 @@ export const Resumen = () => {
 
   const resumen = useResumen(mes)
   const comparativa = useComparativa(mes)
+  const tendencia = useTendencia(mesActual(), MESES_DE_TENDENCIA)
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div className="space-y-2">
-        <Link
-          to="/finanzas"
-          className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-muted-foreground text-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <ArrowLeft className="size-4" aria-hidden />
-          Finanzas
-        </Link>
+    <div className="mx-auto max-w-5xl space-y-6">
+      <Encabezado titulo="Resumen" />
 
-        <h1 className="font-medium text-xl">Resumen</h1>
-      </div>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="space-y-6">
+          <Seccion titulo={`Los últimos ${MESES_DE_TENDENCIA} meses`}>
+            {tendencia.isPending && <Cargando />}
+            {tendencia.data && (
+              <GraficoTendencia tendencia={tendencia.data} elegido={mes} onElegir={cambiarMes} />
+            )}
+          </Seccion>
 
-      <SelectorMes mes={mes} onCambiar={cambiarMes} />
+          <div className="space-y-4">
+            <SelectorMes mes={mes} onCambiar={cambiarMes} />
 
-      {resumen.isPending && <Cargando />}
+            {resumen.isPending && <Cargando />}
 
-      {resumen.error && (
-        <ErrorDeCarga mensaje={resumen.error.message} onReintentar={() => resumen.refetch()} />
-      )}
+            {resumen.error && (
+              <ErrorDeCarga
+                mensaje={resumen.error.message}
+                onReintentar={() => resumen.refetch()}
+              />
+            )}
 
-      {resumen.data && (
-        <>
-          <TotalesDelMes resumen={resumen.data} />
+            {resumen.data && <TotalesDelMes resumen={resumen.data} />}
+          </div>
 
-          {resumen.data.categorias.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No hubo movimientos este mes.</p>
-          ) : (
-            <>
-              <Desglose categorias={resumen.data.categorias} tipo="egreso" />
-              <Desglose categorias={resumen.data.categorias} tipo="ingreso" />
-            </>
+          {comparativa.data && comparativa.data.categorias.length > 0 && (
+            <Seccion titulo={`Contra ${etiquetaDeMes(comparativa.data.mesAnterior)}`}>
+              <Comparativa comparativa={comparativa.data} />
+            </Seccion>
           )}
-        </>
-      )}
+        </div>
 
-      {comparativa.data && <Comparativa comparativa={comparativa.data} />}
+        <div className="space-y-6">
+          {resumen.data &&
+            (resumen.data.categorias.length === 0 ? (
+              <p className="text-muted-foreground text-sm">No hubo movimientos este mes.</p>
+            ) : (
+              <>
+                <Desglose mes={mes} categorias={resumen.data.categorias} tipo="egreso" />
+                <Desglose mes={mes} categorias={resumen.data.categorias} tipo="ingreso" />
+              </>
+            ))}
+        </div>
+      </div>
     </div>
   )
 }

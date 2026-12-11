@@ -30,7 +30,7 @@ const normalizar = (texto: string) =>
  *
  * `/rapido` devuelve las ocho más usadas y eso cubre el 95% de los gastos. El
  * 5% restante —el regalo, el service del auto, la categoría que todavía no
- * existe— no puede costar irse a `/finanzas/ajustes`, crearla, volver y
+ * existe— no puede costar irse a `/ajustes`, crearla, volver y
  * escribir el monto de nuevo: ahí es donde se abandona la carga y el gasto
  * termina sin anotar.
  *

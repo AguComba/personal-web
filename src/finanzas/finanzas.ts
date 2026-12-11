@@ -78,6 +78,31 @@ export const comparativaSchema = z.object({
 
 export const semillaSchema = z.object({ cuentas: z.number(), categorias: z.number() })
 
+export const tendenciaSchema = z.array(
+  z.object({
+    mes: z.string(),
+    ingresos: z.number(),
+    egresos: z.number(),
+    balance: z.number(),
+  }),
+)
+
+export const ritmoSchema = z.object({
+  mes: z.string(),
+  mesAnterior: z.string(),
+  corte: z.number(),
+  dias: z.array(
+    z.object({
+      dia: z.number(),
+      actual: z.number().nullable(),
+      anterior: z.number().nullable(),
+    }),
+  ),
+  actual: z.number(),
+  anteriorAlMismoDia: z.number(),
+  anteriorTotal: z.number(),
+})
+
 export type TipoCuenta = z.infer<typeof tipoCuentaSchema>
 export type TipoCategoria = z.infer<typeof tipoCategoriaSchema>
 export type Cuenta = z.infer<typeof cuentaSchema>
@@ -88,6 +113,9 @@ export type Resumen = z.infer<typeof resumenSchema>
 export type Comparativa = z.infer<typeof comparativaSchema>
 export type CategoriaDelResumen = Resumen['categorias'][number]
 export type CategoriaComparada = Comparativa['categorias'][number]
+export type Tendencia = z.infer<typeof tendenciaSchema>
+export type MesDeTendencia = Tendencia[number]
+export type Ritmo = z.infer<typeof ritmoSchema>
 
 /** Los límites del backend, para no mandar lo que va a rebotar con un 400. */
 export const LIMITES = {
@@ -132,3 +160,50 @@ export const montoConSigno = (monto: number, tipo: TipoCategoria, reintegro = fa
  */
 export const textoDeMonto = (centavos: number) =>
   `${Math.trunc(centavos / 100)},${String(centavos % 100).padStart(2, '0')}`
+
+/** El neto de un grupo de movimientos, con el signo de cada uno. */
+export const netoDe = (movimientos: Movimiento[]) =>
+  movimientos.reduce(
+    (suma, { monto, categoria, reintegro }) => suma + monto * signoDe(categoria.tipo, reintegro),
+    0,
+  )
+
+/** Un neto con su signo, en pesos: `-123456` → `'-$ 1.234,56'`. */
+export const textoDeNeto = (neto: number) =>
+  formatearMonto(Math.abs(neto), { signo: neto < 0 ? -1 : 1 })
+
+export type Grupo = { clave: string; movimientos: Movimiento[]; neto: number }
+
+/**
+ * Corta la lista en grupos consecutivos según `claveDe`: por día en el
+ * listado del mes, por mes en una búsqueda. **No reordena**: el orden lo trae
+ * la API (fecha descendente) y por eso alcanza con mirar el anterior.
+ */
+export const agrupar = (movimientos: Movimiento[], claveDe: (m: Movimiento) => string) => {
+  const grupos: Grupo[] = []
+
+  for (const movimiento of movimientos) {
+    const clave = claveDe(movimiento)
+    const ultimo = grupos.at(-1)
+
+    if (ultimo?.clave === clave) ultimo.movimientos.push(movimiento)
+    else grupos.push({ clave, movimientos: [movimiento], neto: 0 })
+  }
+
+  for (const grupo of grupos) grupo.neto = netoDe(grupo.movimientos)
+
+  return grupos
+}
+
+const compacto = new Intl.NumberFormat('es-AR', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+})
+
+/**
+ * Un monto en pocas letras, para donde no entra entero: `123456789` (centavos)
+ * → `'1,2 M'`. Es solo para leer de reojo —las barras de la tendencia—; el
+ * monto exacto siempre está a un tap. Dividir por 100 da un float, pero acá es
+ * presentación y se redondea a un decimal: RNF-D1 cuida lo que se guarda.
+ */
+export const montoCompacto = (centavos: number) => compacto.format(centavos / 100)

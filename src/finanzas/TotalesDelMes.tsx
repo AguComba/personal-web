@@ -5,8 +5,8 @@ import type { Resumen } from './finanzas.ts'
 /**
  * RF-F5: los tres números del mes.
  *
- * **Este es el único lugar donde se usan `ingreso` y `egreso`**, más el balance
- * cuando queda negativo (`sistema-de-diseno.md` §4). En el listado los montos
+ * **`ingreso` y `egreso` se usan solo en los totales**: acá, en las barras de la
+ * tendencia y en un balance negativo (`sistema-de-diseno.md` §4). En el listado los montos
  * van en `foreground`: ahí casi todo es egreso y pintarlo entero de rojo lo
  * vuelve ruido; acá el color distingue una cosa de la otra y por eso se gasta.
  *

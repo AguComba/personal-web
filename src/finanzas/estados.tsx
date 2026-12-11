@@ -1,8 +1,8 @@
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button.tsx'
 
-// Los estados de carga del módulo, compartidos por sus cinco pantallas.
-// Calcado de `src/notas/estados.tsx`; lo único que cambia es a dónde vuelve.
+// Los estados de carga, compartidos por todas las pantallas.
+// "Volver" lleva al inicio.
 
 export const Cargando = () => <p className="text-muted-foreground text-sm">Cargando…</p>
 
@@ -26,7 +26,7 @@ export const ErrorDeCarga = ({
         Reintentar
       </Button>
       <Button asChild variant="ghost">
-        <Link to="/finanzas">Volver</Link>
+        <Link to="/">Volver</Link>
       </Button>
     </div>
   </div>

@@ -11,8 +11,8 @@ import { cn } from '@/lib/utils.ts'
  * - El anillo de foco es el de `sistema-de-diseno.md` §4 y va en la base, no
  *   en cada variante: el foco es siempre visible.
  * - Las variantes se agregan cuando aparece la pantalla que las pide, no antes.
- *   `destructive` entró con el borrado de notas (RF-N1); `secondary` y `link`
- *   siguen sin usarse.
+ *   `destructive` entró con el primer borrado; `secondary` y `link` siguen
+ *   sin usarse.
  */
 const variantesDeBoton = cva(
   'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',

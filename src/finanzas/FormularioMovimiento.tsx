@@ -25,7 +25,7 @@ export type ValoresMovimiento = {
  * RF-F1 y RF-F6: el movimiento con todos sus campos.
  *
  * **Sin autoguardado, con botón de guardar.** Un movimiento a medio cargar no es
- * un borrador útil —a diferencia de una nota— y crearlo al primer tecleo dejaría
+ * un borrador útil y crearlo al primer tecleo dejaría
  * basura en la base cada vez que se entra sin terminar.
  *
  * La fecha es un `<input type="date">` nativo: su valor es literalmente

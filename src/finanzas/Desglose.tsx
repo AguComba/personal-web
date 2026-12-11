@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+import { Seccion } from '@/components/Encabezado.tsx'
 import { Barra } from './Barra.tsx'
 import { formatearMonto } from './dinero.ts'
 import type { CategoriaDelResumen, TipoCategoria } from './finanzas.ts'
@@ -10,11 +12,16 @@ import type { CategoriaDelResumen, TipoCategoria } from './finanzas.ts'
  * daría barras que no significan nada.
  *
  * El monto va en `foreground`, como en el listado. El color está en la barra.
+ *
+ * Cada fila lleva al listado de ese mes filtrado por la categoría: después de
+ * ver que algo se llevó el 30%, lo siguiente que uno quiere es ver en qué.
  */
 export const Desglose = ({
+  mes,
   categorias,
   tipo,
 }: {
+  mes: string
   categorias: CategoriaDelResumen[]
   tipo: TipoCategoria
 }) => {
@@ -23,13 +30,14 @@ export const Desglose = ({
   if (delTipo.length === 0) return null
 
   return (
-    <section className="space-y-3">
-      <h2 className="font-medium text-sm">{tipo === 'ingreso' ? 'Ingresos' : 'Egresos'}</h2>
-
+    <Seccion titulo={tipo === 'ingreso' ? 'Ingresos por categoría' : 'Egresos por categoría'}>
       <ul className="space-y-3">
         {delTipo.map(({ id, nombre, color, total, porcentaje }) => (
           <li key={id} className="space-y-1.5">
-            <div className="flex items-baseline justify-between gap-3 text-sm">
+            <Link
+              to={`/movimientos?mes=${mes}&categoria=${id}`}
+              className="flex items-baseline justify-between gap-3 rounded-sm text-sm hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               <span className="min-w-0 truncate">{nombre}</span>
 
               <span className="shrink-0 space-x-2 tabular-nums">
@@ -43,12 +51,12 @@ export const Desglose = ({
                 )}
                 <span>{formatearMonto(Math.abs(total))}</span>
               </span>
-            </div>
+            </Link>
 
             <Barra porcentaje={porcentaje} color={color} />
           </li>
         ))}
       </ul>
-    </section>
+    </Seccion>
   )
 }

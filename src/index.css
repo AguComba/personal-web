@@ -16,8 +16,8 @@
 
    Los nombres de la capa base están en inglés a propósito: son el contrato que
    esperan los componentes de shadcn/ui cuando se copian al repo. Todo lo que
-   inventa el proyecto (ingreso, egreso, foco, descanso, vencida, etiqueta-*)
-   va en español, como el resto del código. */
+   inventa el proyecto (ingreso, egreso, etiqueta-*) va en español, como el
+   resto del código. */
 
 :root {
   --background: oklch(98.5% 0 none); /* zinc-50 */
@@ -51,16 +51,13 @@
   --destructive-foreground: #fff;
 
   /* Semánticos del proyecto. Van un escalón más oscuros que las etiquetas (700
-     y no 600) porque estos SÍ pintan texto — un total, una fecha vencida — y a
-     600 el verde, el teal y el ámbar quedan abajo de 4.5:1 sobre zinc-50. */
-  --ingreso: oklch(50.8% 0.118 165.612); /* emerald-700 — RF-F5, RF-F7 */
-  --egreso: oklch(50.5% 0.213 27.518); /* red-700 — RF-F5, RF-F7 */
-  --foco: oklch(51.1% 0.262 276.966); /* indigo-600 — RF-P3, RF-P4 */
-  --descanso: oklch(51.1% 0.096 186.391); /* teal-700 — RF-P3 */
-  --vencida: oklch(55.5% 0.163 48.998); /* amber-700 — RF-T3, RF-H1 */
+     y no 600) porque estos SÍ pintan texto — un total — y a 600 el verde queda
+     abajo de 4.5:1 sobre zinc-50. */
+  --ingreso: oklch(50.8% 0.118 165.612); /* emerald-700 — RF-F5, RF-F8 */
+  --egreso: oklch(50.5% 0.213 27.518); /* red-700 — RF-F5, RF-F8 */
 
-  /* Los 8 colores de tags y categorías. El slug es lo que guarda la base en
-     `tag.color` y `category.color`; el valor lo pone cada tema. Nunca pintan
+  /* Los 8 colores de categoría. El slug es lo que guarda la base en
+     `category.color`; el valor lo pone cada tema. Nunca pintan
      texto: son un punto o una barra. */
   --etiqueta-rojo: oklch(57.7% 0.245 27.325); /* red-600 */
   --etiqueta-ambar: oklch(66.6% 0.179 58.318); /* amber-600 */
@@ -107,9 +104,6 @@
 
   --ingreso: oklch(76.5% 0.177 163.223); /* emerald-400 */
   --egreso: oklch(70.4% 0.191 22.216); /* red-400 */
-  --foco: oklch(67.3% 0.182 276.935); /* indigo-400 */
-  --descanso: oklch(77.7% 0.152 181.912); /* teal-400 */
-  --vencida: oklch(82.8% 0.189 84.429); /* amber-400 */
 
   --etiqueta-rojo: oklch(70.4% 0.191 22.216); /* red-400 */
   --etiqueta-ambar: oklch(82.8% 0.189 84.429); /* amber-400 */
@@ -150,9 +144,6 @@
 
   --color-ingreso: var(--ingreso);
   --color-egreso: var(--egreso);
-  --color-foco: var(--foco);
-  --color-descanso: var(--descanso);
-  --color-vencida: var(--vencida);
 
   --color-etiqueta-rojo: var(--etiqueta-rojo);
   --color-etiqueta-ambar: var(--etiqueta-ambar);
@@ -176,121 +167,4 @@
    elemento, así que el valor cambia solo. */
 html {
   background-color: var(--background);
-}
-
-/* El preview de Markdown de RF-N2. Es CSS propio y no `@tailwindcss/typography`:
-   son treinta líneas contra una dependencia, y la pregunta 3 de stack.md §7 dice
-   que eso se escribe. El plugin además trae su propia paleta de grises, que es
-   justo lo que el sistema de diseño no quiere.
-
-   La escala de texto es la acotada de sistema-de-diseno.md §4: los encabezados
-   no pasan de text-xl, porque una nota es texto y no una portada. */
-@layer components {
-  .markdown {
-    line-height: 1.6;
-  }
-
-  /* El margen va entre hermanos y no debajo de cada bloque: así el primer
-     elemento no empuja el preview hacia abajo. */
-  .markdown > * + * {
-    margin-top: --spacing(4);
-  }
-
-  .markdown h1,
-  .markdown h2,
-  .markdown h3 {
-    font-weight: 500;
-    line-height: 1.3;
-  }
-
-  .markdown h1 {
-    font-size: var(--text-xl);
-  }
-
-  .markdown h2 {
-    font-size: var(--text-lg);
-  }
-
-  .markdown h3 {
-    font-size: var(--text-base);
-  }
-
-  .markdown a {
-    color: var(--primary);
-    text-decoration: underline;
-  }
-
-  .markdown ul,
-  .markdown ol {
-    padding-left: --spacing(6);
-  }
-
-  .markdown ul {
-    list-style: disc;
-  }
-
-  .markdown ol {
-    list-style: decimal;
-  }
-
-  .markdown li + li {
-    margin-top: --spacing(1);
-  }
-
-  /* Borde y no fondo, como el resto del sistema: una sombra o un gris propio no
-     sobreviven al modo oscuro. */
-  .markdown blockquote {
-    border-left: 2px solid var(--border);
-    padding-left: --spacing(3);
-    color: var(--muted-foreground);
-  }
-
-  .markdown code {
-    background-color: var(--muted);
-    border-radius: var(--radius-sm);
-    padding: 0.125rem 0.25rem;
-    font-size: var(--text-sm);
-  }
-
-  .markdown pre {
-    background-color: var(--muted);
-    border-radius: var(--radius-md);
-    padding: --spacing(3);
-    overflow-x: auto;
-  }
-
-  /* Dentro de un bloque, el fondo ya lo pone el <pre>. */
-  .markdown pre code {
-    background-color: transparent;
-    padding: 0;
-  }
-
-  .markdown hr {
-    border-color: var(--border);
-  }
-
-  /* Las tablas son de remark-gfm. Scrollean solas: una tabla ancha no puede
-     hacer scrollear la pantalla entera en el celular. */
-  .markdown table {
-    display: block;
-    overflow-x: auto;
-    border-collapse: collapse;
-  }
-
-  .markdown th,
-  .markdown td {
-    border: 1px solid var(--border);
-    padding: --spacing(1) --spacing(2);
-    text-align: left;
-  }
-
-  .markdown th {
-    font-weight: 500;
-  }
-
-  /* Las listas de tareas de remark-gfm (`- [ ]`) no llevan viñeta. */
-  .markdown li:has(> input[type="checkbox"]) {
-    list-style: none;
-    margin-left: --spacing(-5);
-  }
 }

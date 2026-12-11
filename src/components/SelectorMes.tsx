@@ -3,11 +3,11 @@ import { Button } from '@/components/ui/button.tsx'
 import { etiquetaDeMes, mesAnterior, mesSiguiente } from '@/dominio/fechas.ts'
 
 /**
- * El mes que se está mirando: el listado de movimientos (RF-F4), el resumen
- * (RF-F5) y el calendario de tareas (RF-T4).
+ * El mes que se está mirando: el listado de movimientos (RF-F4) y el resumen
+ * (RF-F5).
  *
- * Vive en `components/` y no en `finanzas/` porque desde la etapa 4 lo usan dos
- * módulos. No está en `components/ui/`: eso es shadcn copiado, esto es del
+ * Vive en `components/` porque desde la etapa 4 lo usaban dos módulos, y quedó
+ * ahí. No está en `components/ui/`: eso es shadcn copiado, esto es del
  * proyecto.
  */
 export const SelectorMes = ({

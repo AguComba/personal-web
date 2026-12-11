@@ -5,8 +5,7 @@ import { cn } from '@/lib/utils.ts'
 /**
  * Los ocho colores de categoría (`sistema-de-diseno.md` §3.3).
  *
- * A diferencia del de un tag, el color de una categoría **sí se elige**: hay ABM
- * y el nombre no alcanza para adivinar cuál va bien. Lo que se guarda es el
+ * El color de una categoría **se elige** en el ABM: el nombre no alcanza para adivinar cuál va bien. Lo que se guarda es el
  * slug, no el color: el valor por tema lo pone el CSS.
  *
  * El elegido lleva un tilde adentro del punto, no solo un borde: el criterio D2
