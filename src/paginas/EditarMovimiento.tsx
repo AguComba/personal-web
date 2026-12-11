@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useAvisar } from '@/components/Aviso.tsx'
 import { Encabezado } from '@/components/Encabezado.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import {
@@ -90,10 +91,14 @@ export const EditarMovimiento = () => {
 /**
  * Confirma en el lugar y no en un diálogo: una pregunta de dos opciones no
  * justifica traer `@radix-ui/react-dialog` (stack.md §7).
+ *
+ * Después de borrar vuelve a donde estaba y lo dice con un aviso: sin él, la
+ * única señal era que la fila ya no está, y eso hay que ir a buscarlo.
  */
 const Borrado = ({ id, onBorrado }: { id: number; onBorrado: () => void }) => {
   const [confirmando, setConfirmando] = useState(false)
   const borrar = useBorrarMovimiento()
+  const avisar = useAvisar()
 
   return (
     <div className="space-y-3 border-border border-t pt-4">
@@ -106,7 +111,14 @@ const Borrado = ({ id, onBorrado }: { id: number; onBorrado: () => void }) => {
               type="button"
               variant="destructive"
               disabled={borrar.isPending}
-              onClick={() => borrar.mutate(id, { onSuccess: onBorrado })}
+              onClick={() =>
+                borrar.mutate(id, {
+                  onSuccess: () => {
+                    avisar('Movimiento borrado')
+                    onBorrado()
+                  },
+                })
+              }
             >
               Borrar
             </Button>

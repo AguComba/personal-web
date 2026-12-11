@@ -262,12 +262,30 @@ export const useGuardarMovimiento = () => {
   })
 }
 
+/**
+ * Dos cosas distintas del resto de las mutations, y las dos evitan que la
+ * pantalla se quede trabada después de borrar:
+ *
+ * - **No espera la recarga.** Un `onSuccess` que devuelve la promesa de
+ *   `invalidateQueries` demora el `onSuccess` de quien llamó (el que vuelve a
+ *   la lista) hasta que termina de recargar todo.
+ * - **No recarga el movimiento borrado.** La pantalla de edición todavía lo
+ *   está mirando, así que se recargaría, y es un 404 seguro.
+ */
 export const useBorrarMovimiento = () => {
-  const invalidar = useInvalidarFinanzas()
+  const cache = useQueryClient()
 
   return useMutation({
     mutationFn: (id: number) => pedir(`/finanzas/movimientos/${id}`, { method: 'DELETE' }),
-    onSuccess: invalidar,
+    onSuccess: (_respuesta, id) => {
+      const borrado = clave('movimiento', id)
+
+      cache.invalidateQueries({
+        queryKey: claveFinanzas,
+        predicate: ({ queryKey }) =>
+          queryKey.length !== borrado.length || queryKey.some((parte, i) => parte !== borrado[i]),
+      })
+    },
   })
 }
 

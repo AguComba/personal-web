@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router'
+import { Aviso } from '@/components/Aviso.tsx'
 import { Navegacion } from './Navegacion.tsx'
 
 /**
@@ -23,5 +24,7 @@ export const Layout = () => (
     <main className="px-4 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))] md:pt-8 md:pr-8 md:pb-8 md:pl-64">
       <Outlet />
     </main>
+
+    <Aviso />
   </div>
 )
