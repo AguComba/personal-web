@@ -23,7 +23,12 @@ const DURACION = 3000
 export const useAvisar = () => {
   const cache = useQueryClient()
 
-  return (texto: string) => cache.setQueryData<DatosAviso>(claveAviso, { texto, id: Date.now() })
+  return (texto: string) => {
+    // Tipado aparte y no con el genérico de `setQueryData`: con un tipo que
+    // admite `null`, su `Updater` no deja pasar el objeto.
+    const aviso: DatosAviso = { texto, id: Date.now() }
+    cache.setQueryData(claveAviso, aviso)
+  }
 }
 
 /**
