@@ -39,7 +39,7 @@ const marca = ({ categoria, monto, reintegro }: Movimiento) => {
  *
  * Un movimiento de ahorro muestra los dólares debajo de los pesos, sin signo:
  * el signo es de los pesos (salen de lo disponible en un aporte, vuelven en un
- * retiro). Un saldo inicial no tiene pesos y muestra solo los dólares.
+ * retiro). Un ingreso en dólares no tiene pesos y muestra solo los dólares.
  */
 const Item = ({ movimiento, conFecha }: { movimiento: Movimiento; conFecha: boolean }) => {
   const { id, monto, fecha, descripcion, cuenta, categoria, reintegro, dolares } = movimiento

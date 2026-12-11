@@ -36,7 +36,7 @@ export type ValoresMovimiento = {
 const ETIQUETAS_DE_AHORRO: Record<ModoDeAhorro, { pesos: string; dolares: string }> = {
   aporte: { pesos: 'Pesos que pusiste', dolares: 'Dólares que compraste' },
   retiro: { pesos: 'Pesos que recibiste', dolares: 'Dólares que vendiste' },
-  inicial: { pesos: '', dolares: 'Dólares que ya tenías' },
+  enDolares: { pesos: '', dolares: 'Dólares que entraron' },
 }
 
 /**
@@ -53,8 +53,8 @@ const ETIQUETAS_DE_AHORRO: Record<ModoDeAhorro, { pesos: string; dolares: string
  *
  * **Con un fondo de ahorro elegido, el movimiento lleva dos montos** (RF-F11):
  * los pesos que dejaron de estar a mano y los dólares que entraron al fondo. El
- * saldo inicial es el único sin pesos: son dólares que ya estaban, y por eso
- * esconde ese campo y manda 0.
+ * ingreso en dólares es el único sin pesos: dólares que ya estaban o intereses
+ * del fondo, y por eso esconde ese campo y manda 0.
  */
 export const FormularioMovimiento = ({
   movimiento,
@@ -75,7 +75,7 @@ export const FormularioMovimiento = ({
   const cuentas = useCuentas({ incluirInactivas: true })
   const categorias = useCategorias()
 
-  // Un saldo inicial tiene monto 0, y mostrarlo como "0,00" lo dejaría escrito
+  // Un ingreso en dólares tiene monto 0, y mostrarlo como "0,00" lo dejaría escrito
   // si se pasa a aporte: mejor el campo vacío.
   const [monto, setMonto] = useState(movimiento?.monto ? textoDeMonto(movimiento.monto) : '')
   const [dolares, setDolares] = useState(
@@ -110,8 +110,8 @@ export const FormularioMovimiento = ({
     0
 
   const enviar = () => {
-    // El saldo inicial no tiene pesos: no salió ninguno por esos dólares.
-    const centavos = esAhorro && modo === 'inicial' ? 0 : aCentavos(monto)
+    // El ingreso en dólares no tiene pesos: no salió ninguno por esos dólares.
+    const centavos = esAhorro && modo === 'enDolares' ? 0 : aCentavos(monto)
 
     if (centavos === null) {
       setAviso(monto.trim() ? 'Ese monto no se entiende.' : 'Escribí el monto.')
@@ -152,7 +152,7 @@ export const FormularioMovimiento = ({
   const esEgreso = elegida?.tipo === 'egreso'
   const esAhorro = elegida?.tipo === 'ahorro'
   const etiquetas = ETIQUETAS_DE_AHORRO[modo]
-  const conPesos = !esAhorro || modo !== 'inicial'
+  const conPesos = !esAhorro || modo !== 'enDolares'
 
   return (
     <form
@@ -280,7 +280,7 @@ export const FormularioMovimiento = ({
             setModo(nuevo)
             setAviso(null)
           }}
-          opciones={(['aporte', 'retiro', 'inicial'] as const).map((valor) => ({
+          opciones={(['aporte', 'retiro', 'enDolares'] as const).map((valor) => ({
             valor,
             etiqueta: NOMBRE_DE_MODO_DE_AHORRO[valor],
           }))}

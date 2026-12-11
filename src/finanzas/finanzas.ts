@@ -260,20 +260,21 @@ export const formatearDolares = (centavos: number) =>
   formateadorDeDolares.format(centavos / 100 || 0)
 
 /** Los tres casos de un movimiento de ahorro, que la API guarda con dos datos. */
-export type ModoDeAhorro = 'aporte' | 'retiro' | 'inicial'
+export type ModoDeAhorro = 'aporte' | 'retiro' | 'enDolares'
 
 /**
- * Un retiro es el `reintegro` de un fondo, y el saldo inicial es un aporte que
- * no costó pesos (monto 0): dólares que ya estaban antes de empezar a anotar.
+ * Un retiro es el `reintegro` de un fondo, y un ingreso en dólares es un aporte
+ * que no costó pesos (monto 0): dólares que ya estaban antes de empezar a
+ * anotar, o los intereses que paga el fondo.
  */
 export const modoDeAhorro = ({
   monto,
   reintegro,
 }: Pick<Movimiento, 'monto' | 'reintegro'>): ModoDeAhorro =>
-  reintegro ? 'retiro' : monto === 0 ? 'inicial' : 'aporte'
+  reintegro ? 'retiro' : monto === 0 ? 'enDolares' : 'aporte'
 
 export const NOMBRE_DE_MODO_DE_AHORRO: Record<ModoDeAhorro, string> = {
   aporte: 'Aporte',
   retiro: 'Retiro',
-  inicial: 'Saldo inicial',
+  enDolares: 'Ingreso en dólares',
 }

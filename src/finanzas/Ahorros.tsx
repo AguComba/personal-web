@@ -45,7 +45,7 @@ export const Ahorros = ({ hasta }: { hasta: string }) => {
             <Link to="/ajustes" className="underline underline-offset-4">
               Creá una categoría de tipo Ahorro
             </Link>{' '}
-            y cargale los dólares que ya tenés como saldo inicial.
+            y cargale los dólares que ya tenés como ingreso en dólares.
           </p>
         ) : (
           <Contenido ahorros={ahorros.data} />
@@ -77,7 +77,7 @@ const Contenido = ({ ahorros }: { ahorros: Datos }) => (
             />
             <span className="min-w-0 space-y-0.5">
               <span className="block truncate">{nombre}</span>
-              {/* Solo de los aportes con pesos: el saldo inicial no dice a
+              {/* Solo de los aportes con pesos: un ingreso en dólares no dice a
                   cuánto se compró. Con el fondo vacío la API no lo manda. */}
               <span className="block text-muted-foreground text-xs tabular-nums">
                 {dolares <= 0
