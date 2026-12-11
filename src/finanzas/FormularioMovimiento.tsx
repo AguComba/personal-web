@@ -9,8 +9,18 @@ import { CampoMonto } from './CampoMonto.tsx'
 import { useCategorias, useCuentas } from './consultas.ts'
 import { aCentavos } from './dinero.ts'
 import { Cargando } from './estados.tsx'
-import { LIMITES, type Movimiento, textoDeMonto, tipoCategoriaSchema } from './finanzas.ts'
-import { GastoOReintegro } from './MarcaReintegro.tsx'
+import {
+  formatearDolares,
+  LIMITES,
+  type ModoDeAhorro,
+  type Movimiento,
+  modoDeAhorro,
+  NOMBRE_DE_MODO_DE_AHORRO,
+  PLURAL_DE_TIPO_DE_CATEGORIA,
+  textoDeMonto,
+  tipoCategoriaSchema,
+} from './finanzas.ts'
+import { GastoOReintegro, Opciones } from './MarcaReintegro.tsx'
 
 export type ValoresMovimiento = {
   monto: number
@@ -19,6 +29,14 @@ export type ValoresMovimiento = {
   cuentaId: number
   categoriaId: number
   reintegro: boolean
+  dolares: number | null
+}
+
+/** Qué dice cada campo en un movimiento de ahorro, según el modo. */
+const ETIQUETAS_DE_AHORRO: Record<ModoDeAhorro, { pesos: string; dolares: string }> = {
+  aporte: { pesos: 'Pesos que pusiste', dolares: 'Dólares que compraste' },
+  retiro: { pesos: 'Pesos que recibiste', dolares: 'Dólares que vendiste' },
+  inicial: { pesos: '', dolares: 'Dólares que ya tenías' },
 }
 
 /**
@@ -32,14 +50,22 @@ export type ValoresMovimiento = {
  * `YYYY-MM-DD`, que es lo que guarda la base, así que entre el campo y la API no
  * hay ninguna conversión ni zona horaria en el camino. Y en el celular abre el
  * calendario del sistema, sin librería.
+ *
+ * **Con un fondo de ahorro elegido, el movimiento lleva dos montos** (RF-F11):
+ * los pesos que dejaron de estar a mano y los dólares que entraron al fondo. El
+ * saldo inicial es el único sin pesos: son dólares que ya estaban, y por eso
+ * esconde ese campo y manda 0.
  */
 export const FormularioMovimiento = ({
   movimiento,
+  categoriaInicial,
   onGuardar,
   guardando,
   error,
 }: {
   movimiento?: Movimiento
+  /** La categoría elegida al crear, para llegar con el fondo ya puesto. */
+  categoriaInicial?: number
   onGuardar: (valores: ValoresMovimiento) => void
   guardando: boolean
   error?: string
@@ -49,12 +75,20 @@ export const FormularioMovimiento = ({
   const cuentas = useCuentas({ incluirInactivas: true })
   const categorias = useCategorias()
 
-  const [monto, setMonto] = useState(movimiento ? textoDeMonto(movimiento.monto) : '')
+  // Un saldo inicial tiene monto 0, y mostrarlo como "0,00" lo dejaría escrito
+  // si se pasa a aporte: mejor el campo vacío.
+  const [monto, setMonto] = useState(movimiento?.monto ? textoDeMonto(movimiento.monto) : '')
+  const [dolares, setDolares] = useState(
+    movimiento?.dolares ? textoDeMonto(movimiento.dolares) : '',
+  )
   const [fecha, setFecha] = useState(movimiento?.fecha ?? hoy())
   const [descripcion, setDescripcion] = useState(movimiento?.descripcion ?? '')
   const [cuentaId, setCuentaId] = useState(movimiento?.cuenta.id ?? 0)
-  const [categoriaId, setCategoriaId] = useState(movimiento?.categoria.id ?? 0)
+  const [categoriaId, setCategoriaId] = useState(movimiento?.categoria.id ?? categoriaInicial ?? 0)
   const [reintegro, setReintegro] = useState(movimiento?.reintegro ?? false)
+  const [modo, setModo] = useState<ModoDeAhorro>(
+    movimiento?.categoria.tipo === 'ahorro' ? modoDeAhorro(movimiento) : 'aporte',
+  )
   const [aviso, setAviso] = useState<string | null>(null)
 
   if (cuentas.isPending || categorias.isPending) return <Cargando />
@@ -64,14 +98,30 @@ export const FormularioMovimiento = ({
 
   // Sin elección previa, la primera opción del select es la que el navegador
   // muestra: el estado tiene que coincidir o se guardaría un id que no es.
+  //
+  // La categoría por defecto es el primer egreso y no la primera de la lista:
+  // la API ordena por tipo, y desde que existe `ahorro` la primera sería un
+  // fondo. Casi todo lo que se carga es un gasto.
   const cuentaElegida = cuentaId || listaCuentas[0]?.id || 0
-  const categoriaElegida = categoriaId || listaCategorias[0]?.id || 0
+  const categoriaElegida =
+    categoriaId ||
+    listaCategorias.find(({ tipo }) => tipo === 'egreso')?.id ||
+    listaCategorias[0]?.id ||
+    0
 
   const enviar = () => {
-    const centavos = aCentavos(monto)
+    // El saldo inicial no tiene pesos: no salió ninguno por esos dólares.
+    const centavos = esAhorro && modo === 'inicial' ? 0 : aCentavos(monto)
 
     if (centavos === null) {
       setAviso(monto.trim() ? 'Ese monto no se entiende.' : 'Escribí el monto.')
+      return
+    }
+
+    const centavosDolares = esAhorro ? aCentavos(dolares) : null
+
+    if (esAhorro && centavosDolares === null) {
+      setAviso(dolares.trim() ? 'Esos dólares no se entienden.' : 'Escribí los dólares.')
       return
     }
 
@@ -90,14 +140,19 @@ export const FormularioMovimiento = ({
       categoriaId: categoriaElegida,
       // Se manda lo que se ve: pasar un reintegro a una categoría de ingreso
       // esconde la elección, y el estado escondido no puede viajar o la API
-      // contesta 400 por algo que no está en pantalla.
-      reintegro: esEgreso && reintegro,
+      // contesta 400 por algo que no está en pantalla. Lo mismo los dólares de
+      // un fondo que se cambió por un gasto.
+      reintegro: esAhorro ? modo === 'retiro' : esEgreso && reintegro,
+      dolares: centavosDolares,
     })
   }
 
   const elegida = listaCategorias.find(({ id }) => id === categoriaElegida)
   const color = elegida?.color
   const esEgreso = elegida?.tipo === 'egreso'
+  const esAhorro = elegida?.tipo === 'ahorro'
+  const etiquetas = ETIQUETAS_DE_AHORRO[modo]
+  const conPesos = !esAhorro || modo !== 'inicial'
 
   return (
     <form
@@ -107,20 +162,40 @@ export const FormularioMovimiento = ({
         enviar()
       }}
     >
-      <div className="space-y-1">
-        <label htmlFor="movimiento-monto" className="text-muted-foreground text-sm">
-          Monto
-        </label>
-        <CampoMonto
-          id="movimiento-monto"
-          valor={monto}
-          onCambiar={(texto) => {
-            setMonto(texto)
-            setAviso(null)
-          }}
-          aria-invalid={aviso !== null}
-        />
-      </div>
+      {conPesos && (
+        <div className="space-y-1">
+          <label htmlFor="movimiento-monto" className="text-muted-foreground text-sm">
+            {esAhorro ? etiquetas.pesos : 'Monto'}
+          </label>
+          <CampoMonto
+            id="movimiento-monto"
+            valor={monto}
+            onCambiar={(texto) => {
+              setMonto(texto)
+              setAviso(null)
+            }}
+            aria-invalid={aviso !== null}
+          />
+        </div>
+      )}
+
+      {esAhorro && (
+        <div className="space-y-1">
+          <label htmlFor="movimiento-dolares" className="text-muted-foreground text-sm">
+            {etiquetas.dolares}
+          </label>
+          <CampoMonto
+            id="movimiento-dolares"
+            valor={dolares}
+            onCambiar={(texto) => {
+              setDolares(texto)
+              setAviso(null)
+            }}
+            formatear={formatearDolares}
+            aria-invalid={aviso !== null}
+          />
+        </div>
+      )}
 
       <div className="space-y-1">
         <label htmlFor="movimiento-fecha" className="text-muted-foreground text-sm">
@@ -174,18 +249,22 @@ export const FormularioMovimiento = ({
             onChange={(evento) => setCategoriaId(Number(evento.target.value))}
           >
             {/* Agrupadas por tipo: es lo que deja claro que elegir "Sueldo"
-                convierte el movimiento en un ingreso, sin un campo más. */}
-            {tipoCategoriaSchema.options.map((tipo) => (
-              <optgroup key={tipo} label={tipo === 'ingreso' ? 'Ingresos' : 'Egresos'}>
-                {listaCategorias
-                  .filter((categoria) => categoria.tipo === tipo)
-                  .map(({ id, nombre }) => (
+                convierte el movimiento en un ingreso, sin un campo más. Sin
+                fondos de ahorro, su grupo no aparece. */}
+            {tipoCategoriaSchema.options.map((tipo) => {
+              const delTipo = listaCategorias.filter((categoria) => categoria.tipo === tipo)
+              if (tipo === 'ahorro' && delTipo.length === 0) return null
+
+              return (
+                <optgroup key={tipo} label={PLURAL_DE_TIPO_DE_CATEGORIA[tipo]}>
+                  {delTipo.map(({ id, nombre }) => (
                     <option key={id} value={id}>
                       {nombre}
                     </option>
                   ))}
-              </optgroup>
-            ))}
+                </optgroup>
+              )
+            })}
           </Select>
         </div>
       </div>
@@ -193,6 +272,20 @@ export const FormularioMovimiento = ({
       {/* Solo en egresos: un reintegro es plata que vuelve por un gasto, y en
           una categoría de ingreso no significa nada. */}
       {esEgreso && <GastoOReintegro reintegro={reintegro} onCambiar={setReintegro} />}
+
+      {esAhorro && (
+        <Opciones
+          valor={modo}
+          onCambiar={(nuevo) => {
+            setModo(nuevo)
+            setAviso(null)
+          }}
+          opciones={(['aporte', 'retiro', 'inicial'] as const).map((valor) => ({
+            valor,
+            etiqueta: NOMBRE_DE_MODO_DE_AHORRO[valor],
+          }))}
+        />
+      )}
 
       <div className="space-y-1">
         <label htmlFor="movimiento-descripcion" className="text-muted-foreground text-sm">

@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import { Select } from '@/components/ui/select.tsx'
 import { useCategorias, useCuentas } from './consultas.ts'
-import { tipoCategoriaSchema } from './finanzas.ts'
+import { PLURAL_DE_TIPO_DE_CATEGORIA, tipoCategoriaSchema } from './finanzas.ts'
 
 /**
  * RF-F4: filtrar por cuenta y por categoría.
@@ -56,7 +56,7 @@ export const FiltrosMovimientos = ({
         >
           <option value="">Todas las categorías</option>
           {tipoCategoriaSchema.options.map((tipo) => (
-            <optgroup key={tipo} label={tipo === 'ingreso' ? 'Ingresos' : 'Egresos'}>
+            <optgroup key={tipo} label={PLURAL_DE_TIPO_DE_CATEGORIA[tipo]}>
               {(categorias.data ?? [])
                 .filter((c) => c.tipo === tipo)
                 .map(({ id, nombre }) => (

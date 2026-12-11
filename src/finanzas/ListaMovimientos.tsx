@@ -2,7 +2,25 @@ import { Link } from 'react-router'
 import { fondoDeColor } from '@/dominio/colores.ts'
 import { encabezadoDeDia, etiquetaDeMes, fechaCorta, fechaLarga, mesDe } from '@/dominio/fechas.ts'
 import { cn } from '@/lib/utils.ts'
-import { agrupar, type Movimiento, montoConSigno, textoDeNeto } from './finanzas.ts'
+import {
+  agrupar,
+  formatearDolares,
+  type Movimiento,
+  modoDeAhorro,
+  montoConSigno,
+  NOMBRE_DE_MODO_DE_AHORRO,
+  textoDeNeto,
+} from './finanzas.ts'
+
+/** La marca delante de la cuenta: qué es el movimiento, si no es lo obvio. */
+const marca = ({ categoria, monto, reintegro }: Movimiento) => {
+  if (categoria.tipo === 'ahorro') {
+    const modo = modoDeAhorro({ monto, reintegro })
+    return modo === 'aporte' ? null : NOMBRE_DE_MODO_DE_AHORRO[modo]
+  }
+
+  return reintegro ? 'Reintegro' : null
+}
 
 /**
  * Una fila de movimiento (RF-F4).
@@ -18,9 +36,14 @@ import { agrupar, type Movimiento, montoConSigno, textoDeNeto } from './finanzas
  * `conFecha` es para cuando la fila va suelta (los últimos de la home, una
  * búsqueda): en el listado del mes, la fecha ya está en el encabezado del día y
  * repetirla en cada fila es ruido.
+ *
+ * Un movimiento de ahorro muestra los dólares debajo de los pesos, sin signo:
+ * el signo es de los pesos (salen de lo disponible en un aporte, vuelven en un
+ * retiro). Un saldo inicial no tiene pesos y muestra solo los dólares.
  */
 const Item = ({ movimiento, conFecha }: { movimiento: Movimiento; conFecha: boolean }) => {
-  const { id, monto, fecha, descripcion, cuenta, categoria, reintegro } = movimiento
+  const { id, monto, fecha, descripcion, cuenta, categoria, reintegro, dolares } = movimiento
+  const etiqueta = marca(movimiento)
 
   return (
     <li>
@@ -39,7 +62,7 @@ const Item = ({ movimiento, conFecha }: { movimiento: Movimiento; conFecha: bool
             <span className="block truncate text-muted-foreground text-xs">
               {/* Sin esta marca, un reintegro de Karting sería un "+" suelto en
                   una categoría de gasto, y parecería un error de carga. */}
-              {reintegro && 'Reintegro · '}
+              {etiqueta && `${etiqueta} · `}
               {descripcion && `${categoria.nombre} · `}
               {cuenta.nombre}
               {conFecha && (
@@ -54,8 +77,19 @@ const Item = ({ movimiento, conFecha }: { movimiento: Movimiento; conFecha: bool
           </span>
         </span>
 
-        <span className="shrink-0 font-medium tabular-nums">
-          {montoConSigno(monto, categoria.tipo, reintegro)}
+        <span className="shrink-0 space-y-0.5 text-right tabular-nums">
+          {(dolares === null || monto > 0) && (
+            <span className="block font-medium">
+              {montoConSigno(monto, categoria.tipo, reintegro)}
+            </span>
+          )}
+          {dolares !== null && (
+            <span
+              className={cn('block', monto > 0 ? 'text-muted-foreground text-xs' : 'font-medium')}
+            >
+              {formatearDolares(dolares)}
+            </span>
+          )}
         </span>
       </Link>
     </li>

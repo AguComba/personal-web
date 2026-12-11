@@ -85,8 +85,12 @@ export const Inicio = () => {
 /**
  * Los números del mes y el ritmo. **Lo gastado va grande y en `foreground`**:
  * es la pregunta de todos los días, y pintarlo de `egreso` lo haría alarma
- * permanente. El color queda para el balance cuando es negativo, como en los
+ * permanente. El color queda para lo disponible cuando es negativo, como en los
  * totales del resumen (sistema-de-diseno.md §4).
+ *
+ * Se muestra **lo disponible y no el balance** (RF-F11): lo que sobra del mes
+ * casi todo va a ahorro, y un balance que no lo descuenta dice que hay plata a
+ * mano que ya no está.
  */
 const ComoVengo = ({ mes }: { mes: string }) => {
   const resumen = useResumen(mes)
@@ -105,8 +109,8 @@ const ComoVengo = ({ mes }: { mes: string }) => {
 }
 
 const Numeros = ({ resumen }: { resumen: Resumen }) => (
-  <dl className="grid grid-cols-2 gap-4">
-    <div className="col-span-2 space-y-0.5">
+  <dl className="grid grid-cols-3 gap-4">
+    <div className="col-span-3 space-y-0.5">
       <dt className="text-muted-foreground text-xs">Gastado</dt>
       <dd className="font-semibold text-2xl tabular-nums tracking-tight">
         {formatearMonto(Math.max(resumen.egresos, 0))}
@@ -117,9 +121,17 @@ const Numeros = ({ resumen }: { resumen: Resumen }) => (
       <dd className="font-medium tabular-nums">{formatearMonto(resumen.ingresos)}</dd>
     </div>
     <div className="space-y-0.5">
-      <dt className="text-muted-foreground text-xs">Balance</dt>
-      <dd className={cn('font-medium tabular-nums', resumen.balance < 0 && 'text-egreso')}>
-        {formatearMonto(Math.abs(resumen.balance), { signo: resumen.balance < 0 ? -1 : 1 })}
+      <dt className="text-muted-foreground text-xs">Ahorrado</dt>
+      <dd className="font-medium tabular-nums">
+        {formatearMonto(Math.abs(resumen.ahorro), { signo: resumen.ahorro < 0 ? -1 : 1 })}
+      </dd>
+    </div>
+    <div className="space-y-0.5">
+      <dt className="text-muted-foreground text-xs">Disponible</dt>
+      <dd className={cn('font-medium tabular-nums', resumen.disponible < 0 && 'text-egreso')}>
+        {formatearMonto(Math.abs(resumen.disponible), {
+          signo: resumen.disponible < 0 ? -1 : 1,
+        })}
       </dd>
     </div>
   </dl>

@@ -4,6 +4,12 @@ import { Barra } from './Barra.tsx'
 import { formatearMonto } from './dinero.ts'
 import type { CategoriaDelResumen, TipoCategoria } from './finanzas.ts'
 
+const TITULO: Record<TipoCategoria, string> = {
+  ingreso: 'Ingresos por categoría',
+  egreso: 'Egresos por categoría',
+  ahorro: 'Ahorro por fondo',
+}
+
 /**
  * RF-F5: en qué se fue la plata, por categoría.
  *
@@ -30,7 +36,7 @@ export const Desglose = ({
   if (delTipo.length === 0) return null
 
   return (
-    <Seccion titulo={tipo === 'ingreso' ? 'Ingresos por categoría' : 'Egresos por categoría'}>
+    <Seccion titulo={TITULO[tipo]}>
       <ul className="space-y-3">
         {delTipo.map(({ id, nombre, color, total, porcentaje }) => (
           <li key={id} className="space-y-1.5">
@@ -43,9 +49,12 @@ export const Desglose = ({
               <span className="shrink-0 space-x-2 tabular-nums">
                 {/* Negativo solo puede quedar por un reintegro: me devolvieron
                     más de lo que gasté ahí este mes. Es plata a favor, y un
-                    "-$" en la lista de egresos se leería como un gasto. */}
+                    "-$" en la lista de egresos se leería como un gasto. En un
+                    fondo de ahorro, es que retiré más de lo que puse. */}
                 {total < 0 ? (
-                  <span className="text-muted-foreground text-xs">a favor</span>
+                  <span className="text-muted-foreground text-xs">
+                    {tipo === 'ahorro' ? 'retirado' : 'a favor'}
+                  </span>
                 ) : (
                   <span className="text-muted-foreground text-xs">{porcentaje}%</span>
                 )}

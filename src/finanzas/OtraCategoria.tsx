@@ -5,16 +5,22 @@ import { fondoDeColor } from '@/dominio/colores.ts'
 import { cn } from '@/lib/utils.ts'
 import { useCategorias, useCrearCategoria } from './consultas.ts'
 import { Cargando } from './estados.tsx'
-import { type Categoria, LIMITES, type TipoCategoria } from './finanzas.ts'
+import {
+  type Categoria,
+  LIMITES,
+  PLURAL_DE_TIPO_DE_CATEGORIA as PLURAL,
+  type TipoCategoria,
+} from './finanzas.ts'
 
 /**
  * En la carga rápida los egresos van primero: es la pantalla de anotar un
  * gasto, y los ingresos están acá solo para no tener que ir al formulario
  * completo por el reintegro de una obra social dos veces al año.
+ *
+ * Los fondos de ahorro no están: un aporte lleva dólares, y la carga rápida no
+ * tiene dónde escribirlos. Se cargan desde el formulario completo.
  */
 const ORDEN: TipoCategoria[] = ['egreso', 'ingreso']
-
-const PLURAL: Record<TipoCategoria, string> = { egreso: 'Egresos', ingreso: 'Ingresos' }
 
 /** Sin acentos y en minúsculas: escribir "cafe" tiene que encontrar «Café». */
 const normalizar = (texto: string) =>

@@ -46,7 +46,7 @@ export const MarcaReintegro = ({
 /**
  * La misma elección en el formulario completo, donde sí son dos opciones del
  * mismo peso: ahí se edita un movimiento ya cargado y lo que importa es ver qué
- * es, no ahorrar un tap. Es el control de tres opciones del tema de `/ajustes`.
+ * es, no ahorrar un tap.
  */
 export const GastoOReintegro = ({
   reintegro,
@@ -55,24 +55,45 @@ export const GastoOReintegro = ({
   reintegro: boolean
   onCambiar: (reintegro: boolean) => void
 }) => (
-  <div className="flex gap-2">
-    {[
+  <Opciones
+    valor={reintegro}
+    onCambiar={onCambiar}
+    opciones={[
       { valor: false, etiqueta: 'Gasto' },
       { valor: true, etiqueta: 'Reintegro' },
-    ].map(({ valor, etiqueta }) => (
+    ]}
+  />
+)
+
+/**
+ * Opciones del mismo peso, una sola elegida. Es el control de tres opciones del
+ * tema de `/ajustes`, y el que eligen gasto o reintegro y el modo de un
+ * movimiento de ahorro.
+ */
+export const Opciones = <T,>({
+  valor,
+  onCambiar,
+  opciones,
+}: {
+  valor: T
+  onCambiar: (valor: T) => void
+  opciones: { valor: T; etiqueta: string }[]
+}) => (
+  <div className="flex gap-2">
+    {opciones.map((opcion) => (
       <button
-        key={etiqueta}
+        key={opcion.etiqueta}
         type="button"
-        aria-pressed={reintegro === valor}
-        onClick={() => onCambiar(valor)}
+        aria-pressed={valor === opcion.valor}
+        onClick={() => onCambiar(opcion.valor)}
         className={cn(
           'flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md border text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-          reintegro === valor
+          valor === opcion.valor
             ? 'border-primary bg-accent font-medium text-foreground'
             : 'border-input text-muted-foreground hover:bg-accent hover:text-foreground',
         )}
       >
-        {etiqueta}
+        {opcion.etiqueta}
       </button>
     ))}
   </div>

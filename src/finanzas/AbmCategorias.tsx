@@ -16,6 +16,7 @@ import {
   type Categoria,
   LIMITES,
   NOMBRE_DE_TIPO_DE_CATEGORIA,
+  PLURAL_DE_TIPO_DE_CATEGORIA,
   type TipoCategoria,
   tipoCategoriaSchema,
 } from './finanzas.ts'
@@ -43,9 +44,7 @@ export const AbmCategorias = () => {
 
           return (
             <div key={tipo} className="space-y-2">
-              <h3 className="text-muted-foreground text-sm">
-                {tipo === 'ingreso' ? 'Ingresos' : 'Egresos'}
-              </h3>
+              <h3 className="text-muted-foreground text-sm">{PLURAL_DE_TIPO_DE_CATEGORIA[tipo]}</h3>
 
               {delTipo.length === 0 ? (
                 <p className="text-muted-foreground text-sm">Ninguna todavía.</p>
@@ -318,6 +317,13 @@ const Nueva = () => {
           </option>
         ))}
       </Select>
+
+      {tipo === 'ahorro' && (
+        <p className="text-muted-foreground text-xs">
+          Un fondo de ahorro: cada movimiento lleva los dólares que entran o salen, y no cuenta como
+          gasto.
+        </p>
+      )}
 
       <SelectorColor valor={elegido} onElegir={(nuevo) => setColor(colorSchema.parse(nuevo))} />
 

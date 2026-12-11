@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Encabezado } from '@/components/Encabezado.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import {
@@ -24,6 +24,10 @@ export const EditarMovimiento = () => {
   const { id } = useParams()
   const navegar = useNavigate()
   const { key } = useLocation()
+  // `?categoria=` llega desde los ahorros: "cargar un aporte" abre el
+  // formulario con el fondo ya elegido.
+  const [params] = useSearchParams()
+  const categoriaInicial = Number(params.get('categoria')) || undefined
 
   const editando = id !== undefined
   const movimiento = useMovimiento(editando ? Number(id) : null)
@@ -70,6 +74,7 @@ export const EditarMovimiento = () => {
             // una sola vez, al montarse.
             key={movimiento.data?.id ?? 'nuevo'}
             movimiento={movimiento.data}
+            categoriaInicial={categoriaInicial}
             onGuardar={enviar}
             guardando={mutacion.isPending}
             error={mutacion.error?.message}

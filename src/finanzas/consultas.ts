@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { pedir } from '@/api/cliente.ts'
 import {
+  ahorrosSchema,
   categoriaSchema,
   comparativaSchema,
   cuentaSchema,
@@ -211,6 +212,7 @@ const movimientoNuevo = z.object({
   cuentaId: z.number(),
   categoriaId: z.number(),
   reintegro: z.boolean().optional(),
+  dolares: z.number().nullable().optional(),
 })
 
 const cambiosMovimiento = z.object({
@@ -220,6 +222,7 @@ const cambiosMovimiento = z.object({
   cuentaId: z.number().optional(),
   categoriaId: z.number().optional(),
   reintegro: z.boolean().optional(),
+  dolares: z.number().nullable().optional(),
 })
 
 export type MovimientoNuevo = z.infer<typeof movimientoNuevo>
@@ -298,4 +301,13 @@ export const useRitmo = (mes: string) =>
   useQuery({
     queryKey: clave('ritmo', mes),
     queryFn: async () => ritmoSchema.parse(await pedir(conParams('/finanzas/ritmo', { mes }))),
+  })
+
+// ─── Ahorros (RF-F11) ────────────────────────────────────────────────────────
+
+export const useAhorros = (hasta: string, meses = 12) =>
+  useQuery({
+    queryKey: clave('ahorros', hasta, meses),
+    queryFn: async () =>
+      ahorrosSchema.parse(await pedir(conParams('/finanzas/ahorros', { hasta, meses }))),
   })

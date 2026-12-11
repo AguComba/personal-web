@@ -22,6 +22,8 @@ El contrato con el backend está en `../api/README.md`.
 
 Estado actual: **etapa 6** (retiro y rediseño). Se borraron notas, tareas, pomodoro, vínculos, la búsqueda global y la home "Hoy", y finanzas pasó a ser la app entera: sus pantallas cuelgan de la raíz y son los destinos de la barra. Se sumaron el tablero de inicio (con el ritmo del mes), la tendencia de seis meses en Resumen y la búsqueda en Movimientos. La etapa cierra por uso: cuando abrir la app alcanza para saber cómo viene el mes.
 
+**Etapa 7** (ahorros, RF-F11): el tipo de categoría `ahorro` es un fondo en dólares. El tablero y `TotalesDelMes` muestran Ahorrado y Disponible en vez del balance; Resumen suma `Ahorros.tsx` (total, dólar promedio y acumulado de doce meses en barras `primary`) y el desglose por fondo. El formulario completo, con un fondo elegido, pide pesos y dólares y elige aporte, retiro o saldo inicial (`modoDeAhorro` en `finanzas.ts`); `/movimientos/nuevo?categoria=ID` llega con el fondo puesto. La carga rápida no ofrece fondos: es para gastos.
+
 ## Comandos
 
 ```bash

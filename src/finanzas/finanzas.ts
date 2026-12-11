@@ -7,7 +7,7 @@ import { formatearMonto } from './dinero.ts'
 // (alcance §3). Si cambia el contrato allá, cambia acá.
 
 export const tipoCuentaSchema = z.enum(['efectivo', 'debito', 'credito'])
-export const tipoCategoriaSchema = z.enum(['ingreso', 'egreso'])
+export const tipoCategoriaSchema = z.enum(['ingreso', 'egreso', 'ahorro'])
 
 export const cuentaSchema = z.object({
   id: z.number(),
@@ -33,8 +33,10 @@ export const movimientoSchema = z.object({
   fecha: z.iso.date(),
   descripcion: z.string().nullable(),
   // Plata que vuelve por un gasto: va en la categoría de egreso que devuelve y
-  // suma en vez de restar. Ver `signoDe`.
+  // suma en vez de restar. Ver `signoDe`. En una de ahorro es un retiro.
   reintegro: z.boolean(),
+  // Centavos de dólar: solo en movimientos de ahorro, `null` en el resto.
+  dolares: z.number().nullable(),
   cuenta: z.object({ id: z.number(), nombre: z.string() }),
   categoria: z.object({
     id: z.number(),
@@ -55,6 +57,10 @@ export const resumenSchema = z.object({
   ingresos: z.number(),
   egresos: z.number(),
   balance: z.number(),
+  // Pesos que fueron a ahorro, netos de retiros, y lo que quedó a mano: el
+  // balance menos el ahorro.
+  ahorro: z.number(),
+  disponible: z.number(),
   categorias: z.array(
     categoriaSchema.omit({ movimientos: true }).extend({
       total: z.number(),
@@ -84,8 +90,31 @@ export const tendenciaSchema = z.array(
     ingresos: z.number(),
     egresos: z.number(),
     balance: z.number(),
+    ahorro: z.number(),
+    disponible: z.number(),
   }),
 )
+
+// Todo en centavos de dólar, salvo `dolarPromedio`: centavos de peso por dólar.
+export const ahorrosSchema = z.object({
+  dolares: z.number(),
+  fondos: z.array(
+    z.object({
+      id: z.number(),
+      nombre: z.string(),
+      color: colorSchema,
+      dolares: z.number(),
+      dolarPromedio: z.number().nullable(),
+    }),
+  ),
+  meses: z.array(
+    z.object({
+      mes: z.string(),
+      aportado: z.number(),
+      acumulado: z.number(),
+    }),
+  ),
+})
 
 export const ritmoSchema = z.object({
   mes: z.string(),
@@ -116,6 +145,7 @@ export type CategoriaComparada = Comparativa['categorias'][number]
 export type Tendencia = z.infer<typeof tendenciaSchema>
 export type MesDeTendencia = Tendencia[number]
 export type Ritmo = z.infer<typeof ritmoSchema>
+export type Ahorros = z.infer<typeof ahorrosSchema>
 
 /** Los límites del backend, para no mandar lo que va a rebotar con un 400. */
 export const LIMITES = {
@@ -134,6 +164,14 @@ export const NOMBRE_DE_TIPO_DE_CUENTA: Record<TipoCuenta, string> = {
 export const NOMBRE_DE_TIPO_DE_CATEGORIA: Record<TipoCategoria, string> = {
   ingreso: 'Ingreso',
   egreso: 'Egreso',
+  ahorro: 'Ahorro',
+}
+
+/** El título de cada grupo en los selectores y en el ABM. */
+export const PLURAL_DE_TIPO_DE_CATEGORIA: Record<TipoCategoria, string> = {
+  ingreso: 'Ingresos',
+  egreso: 'Egresos',
+  ahorro: 'Ahorro',
 }
 
 /**
@@ -142,10 +180,14 @@ export const NOMBRE_DE_TIPO_DE_CATEGORIA: Record<TipoCategoria, string> = {
  * contradictorio que ninguna validación barata detecta.
  *
  * La única vuelta es el reintegro: va en una categoría de egreso, pero es plata
- * que entra, así que suma. La API solo lo acepta en egresos.
+ * que entra, así que suma. La API no lo acepta en ingresos.
+ *
+ * Un aporte a ahorro resta como un gasto: son pesos que dejan de estar a mano,
+ * aunque no se hayan gastado. Un retiro —el `reintegro` de una categoría de
+ * ahorro— suma: los pesos vuelven.
  */
 export const signoDe = (tipo: TipoCategoria, reintegro = false): 1 | -1 =>
-  tipo === 'egreso' && !reintegro ? -1 : 1
+  tipo !== 'ingreso' && !reintegro ? -1 : 1
 
 export const montoConSigno = (monto: number, tipo: TipoCategoria, reintegro = false) =>
   formatearMonto(monto, { signo: signoDe(tipo, reintegro) })
@@ -207,3 +249,31 @@ const compacto = new Intl.NumberFormat('es-AR', {
  * presentación y se redondea a un decimal: RNF-D1 cuida lo que se guarda.
  */
 export const montoCompacto = (centavos: number) => compacto.format(centavos / 100)
+
+const formateadorDeDolares = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'USD' })
+
+/**
+ * Centavos de dólar para mostrar: `500000` → `'US$ 5.000,00'`. Va acá y no en
+ * `dinero.ts` porque ese archivo es copia del de la API, que no formatea nada.
+ */
+export const formatearDolares = (centavos: number) =>
+  formateadorDeDolares.format(centavos / 100 || 0)
+
+/** Los tres casos de un movimiento de ahorro, que la API guarda con dos datos. */
+export type ModoDeAhorro = 'aporte' | 'retiro' | 'inicial'
+
+/**
+ * Un retiro es el `reintegro` de un fondo, y el saldo inicial es un aporte que
+ * no costó pesos (monto 0): dólares que ya estaban antes de empezar a anotar.
+ */
+export const modoDeAhorro = ({
+  monto,
+  reintegro,
+}: Pick<Movimiento, 'monto' | 'reintegro'>): ModoDeAhorro =>
+  reintegro ? 'retiro' : monto === 0 ? 'inicial' : 'aporte'
+
+export const NOMBRE_DE_MODO_DE_AHORRO: Record<ModoDeAhorro, string> = {
+  aporte: 'Aporte',
+  retiro: 'Retiro',
+  inicial: 'Saldo inicial',
+}
