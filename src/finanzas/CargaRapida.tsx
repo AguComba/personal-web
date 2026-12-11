@@ -4,6 +4,7 @@ import { CampoMonto } from './CampoMonto.tsx'
 import { useBorrarMovimiento, useCrearMovimiento } from './consultas.ts'
 import { aCentavos } from './dinero.ts'
 import { type Categoria, type Movimiento, montoConSigno, type Rapido } from './finanzas.ts'
+import { MarcaReintegro } from './MarcaReintegro.tsx'
 import { OtraCategoria } from './OtraCategoria.tsx'
 import { SelectorCategoria } from './SelectorCategoria.tsx'
 import { SelectorCuenta } from './SelectorCuenta.tsx'
@@ -33,6 +34,7 @@ export const CargaRapida = ({ rapido }: { rapido: Rapido }) => {
   const [aviso, setAviso] = useState<string | null>(null)
   const [cargado, setCargado] = useState<Movimiento | null>(null)
   const [otra, setOtra] = useState(false)
+  const [reintegro, setReintegro] = useState(false)
 
   const crear = useCrearMovimiento()
   const borrar = useBorrarMovimiento()
@@ -76,11 +78,14 @@ export const CargaRapida = ({ rapido }: { rapido: Rapido }) => {
     if (!listo) return
 
     crear.mutate(
-      { ...listo, categoriaId: categoria.id },
+      { ...listo, categoriaId: categoria.id, reintegro },
       {
         onSuccess: (movimiento) => {
           setMonto('')
           setCargado(movimiento)
+          // Se apaga solo: el reintegro es la excepción, y dejarlo prendido
+          // cargaría el gasto siguiente con el signo al revés.
+          setReintegro(false)
         },
       },
     )
@@ -98,7 +103,10 @@ export const CargaRapida = ({ rapido }: { rapido: Rapido }) => {
         autoFocus
       />
 
-      <SelectorCuenta cuentas={rapido.cuentas} elegida={cuentaId} onElegir={setElegida} />
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <SelectorCuenta cuentas={rapido.cuentas} elegida={cuentaId} onElegir={setElegida} />
+        <MarcaReintegro activo={reintegro} onCambiar={setReintegro} />
+      </div>
 
       <SelectorCategoria
         categorias={rapido.categorias}
@@ -126,11 +134,11 @@ export const CargaRapida = ({ rapido }: { rapido: Rapido }) => {
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <Check className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span>
-            Cargado{' '}
+            {cargado.reintegro ? 'Reintegro de' : 'Cargado'}{' '}
             <span className="tabular-nums">
-              {montoConSigno(cargado.monto, cargado.categoria.tipo)}
+              {montoConSigno(cargado.monto, cargado.categoria.tipo, cargado.reintegro)}
             </span>{' '}
-            en {cargado.categoria.nombre}
+            {cargado.reintegro ? 'a' : 'en'} {cargado.categoria.nombre}
           </span>
           <span className="text-muted-foreground" aria-hidden>
             ·

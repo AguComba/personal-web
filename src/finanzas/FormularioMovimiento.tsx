@@ -10,6 +10,7 @@ import { useCategorias, useCuentas } from './consultas.ts'
 import { aCentavos } from './dinero.ts'
 import { Cargando } from './estados.tsx'
 import { LIMITES, type Movimiento, textoDeMonto, tipoCategoriaSchema } from './finanzas.ts'
+import { GastoOReintegro } from './MarcaReintegro.tsx'
 
 export type ValoresMovimiento = {
   monto: number
@@ -17,6 +18,7 @@ export type ValoresMovimiento = {
   descripcion: string | null
   cuentaId: number
   categoriaId: number
+  reintegro: boolean
 }
 
 /**
@@ -52,6 +54,7 @@ export const FormularioMovimiento = ({
   const [descripcion, setDescripcion] = useState(movimiento?.descripcion ?? '')
   const [cuentaId, setCuentaId] = useState(movimiento?.cuenta.id ?? 0)
   const [categoriaId, setCategoriaId] = useState(movimiento?.categoria.id ?? 0)
+  const [reintegro, setReintegro] = useState(movimiento?.reintegro ?? false)
   const [aviso, setAviso] = useState<string | null>(null)
 
   if (cuentas.isPending || categorias.isPending) return <Cargando />
@@ -85,10 +88,16 @@ export const FormularioMovimiento = ({
       descripcion: descripcion.trim() || null,
       cuentaId: cuentaElegida,
       categoriaId: categoriaElegida,
+      // Se manda lo que se ve: pasar un reintegro a una categoría de ingreso
+      // esconde la elección, y el estado escondido no puede viajar o la API
+      // contesta 400 por algo que no está en pantalla.
+      reintegro: esEgreso && reintegro,
     })
   }
 
-  const color = listaCategorias.find(({ id }) => id === categoriaElegida)?.color
+  const elegida = listaCategorias.find(({ id }) => id === categoriaElegida)
+  const color = elegida?.color
+  const esEgreso = elegida?.tipo === 'egreso'
 
   return (
     <form
@@ -180,6 +189,10 @@ export const FormularioMovimiento = ({
           </Select>
         </div>
       </div>
+
+      {/* Solo en egresos: un reintegro es plata que vuelve por un gasto, y en
+          una categoría de ingreso no significa nada. */}
+      {esEgreso && <GastoOReintegro reintegro={reintegro} onCambiar={setReintegro} />}
 
       <div className="space-y-1">
         <label htmlFor="movimiento-descripcion" className="text-muted-foreground text-sm">

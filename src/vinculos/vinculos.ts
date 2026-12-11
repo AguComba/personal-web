@@ -41,6 +41,7 @@ export const vinculadoSchema = z.discriminatedUnion('tipo', [
     monto: z.number(),
     fecha: z.iso.date(),
     descripcion: z.string().nullable(),
+    reintegro: z.boolean(),
     categoria: z.object({
       nombre: z.string(),
       tipo: tipoCategoriaSchema,

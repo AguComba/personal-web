@@ -100,7 +100,7 @@ const vacio = ({ cuenta, categoria }: { cuenta?: number; categoria?: number }) =
  */
 const Pie = ({ movimientos }: { movimientos: Movimiento[] }) => {
   const saldo = movimientos.reduce(
-    (suma, { monto, categoria }) => suma + monto * signoDe(categoria.tipo),
+    (suma, { monto, categoria, reintegro }) => suma + monto * signoDe(categoria.tipo, reintegro),
     0,
   )
 

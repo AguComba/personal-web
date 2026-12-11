@@ -32,6 +32,9 @@ export const movimientoSchema = z.object({
   monto: z.number(),
   fecha: z.iso.date(),
   descripcion: z.string().nullable(),
+  // Plata que vuelve por un gasto: va en la categoría de egreso que devuelve y
+  // suma en vez de restar. Ver `signoDe`.
+  reintegro: z.boolean(),
   cuenta: z.object({ id: z.number(), nombre: z.string() }),
   categoria: z.object({
     id: z.number(),
@@ -109,11 +112,15 @@ export const NOMBRE_DE_TIPO_DE_CATEGORIA: Record<TipoCategoria, string> = {
  * El signo no está en el monto —que siempre es positivo— sino en el tipo de la
  * categoría. Es lo que evita que exista un egreso con monto positivo, un estado
  * contradictorio que ninguna validación barata detecta.
+ *
+ * La única vuelta es el reintegro: va en una categoría de egreso, pero es plata
+ * que entra, así que suma. La API solo lo acepta en egresos.
  */
-export const signoDe = (tipo: TipoCategoria): 1 | -1 => (tipo === 'egreso' ? -1 : 1)
+export const signoDe = (tipo: TipoCategoria, reintegro = false): 1 | -1 =>
+  tipo === 'egreso' && !reintegro ? -1 : 1
 
-export const montoConSigno = (monto: number, tipo: TipoCategoria) =>
-  formatearMonto(monto, { signo: signoDe(tipo) })
+export const montoConSigno = (monto: number, tipo: TipoCategoria, reintegro = false) =>
+  formatearMonto(monto, { signo: signoDe(tipo, reintegro) })
 
 /**
  * Centavos al texto que espera el campo de monto: `123456` → `'1234,56'`. Es la

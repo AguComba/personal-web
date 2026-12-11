@@ -17,7 +17,7 @@ import { type Movimiento, montoConSigno } from './finanzas.ts'
  * por el motivo opuesto.
  */
 const Item = ({ movimiento }: { movimiento: Movimiento }) => {
-  const { id, monto, fecha, descripcion, cuenta, categoria } = movimiento
+  const { id, monto, fecha, descripcion, cuenta, categoria, reintegro } = movimiento
 
   return (
     <li className="rounded-lg border border-border bg-card transition-colors hover:bg-accent">
@@ -34,6 +34,9 @@ const Item = ({ movimiento }: { movimiento: Movimiento }) => {
           <span className="min-w-0 space-y-0.5">
             <span className="block truncate">{descripcion || categoria.nombre}</span>
             <span className="block truncate text-muted-foreground text-xs">
+              {/* Sin esta marca, un reintegro de Karting sería un "+" suelto en
+                  una categoría de gasto, y parecería un error de carga. */}
+              {reintegro && 'Reintegro · '}
               {descripcion && `${categoria.nombre} · `}
               {cuenta.nombre}
               {' · '}
@@ -44,7 +47,9 @@ const Item = ({ movimiento }: { movimiento: Movimiento }) => {
           </span>
         </span>
 
-        <span className="shrink-0 tabular-nums">{montoConSigno(monto, categoria.tipo)}</span>
+        <span className="shrink-0 tabular-nums">
+          {montoConSigno(monto, categoria.tipo, reintegro)}
+        </span>
       </Link>
     </li>
   )

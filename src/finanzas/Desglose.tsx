@@ -33,8 +33,15 @@ export const Desglose = ({
               <span className="min-w-0 truncate">{nombre}</span>
 
               <span className="shrink-0 space-x-2 tabular-nums">
-                <span className="text-muted-foreground text-xs">{porcentaje}%</span>
-                <span>{formatearMonto(total)}</span>
+                {/* Negativo solo puede quedar por un reintegro: me devolvieron
+                    más de lo que gasté ahí este mes. Es plata a favor, y un
+                    "-$" en la lista de egresos se leería como un gasto. */}
+                {total < 0 ? (
+                  <span className="text-muted-foreground text-xs">a favor</span>
+                ) : (
+                  <span className="text-muted-foreground text-xs">{porcentaje}%</span>
+                )}
+                <span>{formatearMonto(Math.abs(total))}</span>
               </span>
             </div>
 

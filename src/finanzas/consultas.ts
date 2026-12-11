@@ -208,6 +208,7 @@ const movimientoNuevo = z.object({
   descripcion: z.string().optional(),
   cuentaId: z.number(),
   categoriaId: z.number(),
+  reintegro: z.boolean().optional(),
 })
 
 const cambiosMovimiento = z.object({
@@ -216,6 +217,7 @@ const cambiosMovimiento = z.object({
   descripcion: z.string().nullable().optional(),
   cuentaId: z.number().optional(),
   categoriaId: z.number().optional(),
+  reintegro: z.boolean().optional(),
 })
 
 export type MovimientoNuevo = z.infer<typeof movimientoNuevo>

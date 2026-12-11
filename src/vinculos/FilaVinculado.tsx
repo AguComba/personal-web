@@ -69,7 +69,7 @@ export const FilaVinculado = ({ entidad }: { entidad: Vinculado }) => {
             {fechaCorta(entidad.fecha)}
           </span>
           <span className="shrink-0 text-sm tabular-nums">
-            {montoConSigno(entidad.monto, entidad.categoria.tipo)}
+            {montoConSigno(entidad.monto, entidad.categoria.tipo, entidad.reintegro)}
           </span>
         </>
       )}
