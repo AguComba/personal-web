@@ -59,7 +59,11 @@ docker build -t personal-web .
 
 Ese nginx sirve los estáticos con fallback de SPA **y proxea `/api`** al contenedor de
 la API. El proxy no es comodidad: mantiene un solo origen, que es lo que permite que la
-cookie de sesión funcione sin CORS ni `SameSite=None` — imposibles sin HTTPS.
+cookie de sesión funcione sin CORS ni `SameSite=None` — imposibles por HTTP.
+
+Escucha en el 80 (HTTP por IP) y en el 443 (HTTPS sobre `ia-local.<tailnet>.ts.net`,
+etapa 8), en el mismo `server`. El certificado lo monta el compose en
+`/etc/nginx/certs/` y **sin él nginx no arranca**: ver `../deploy/https.md`.
 
 El `nginx.conf` apunta al host `api`. Ese nombre **tiene que resolver cuando arranca
 nginx**, o el contenedor no levanta.

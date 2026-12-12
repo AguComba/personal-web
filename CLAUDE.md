@@ -182,7 +182,7 @@ Tres cosas que se rompen si se tocan sin saber:
 - **`src/sw.ts` se compila con `tsconfig.worker.json`, no con el de la app**, y está en el `exclude` de `tsconfig.app.json`: las libs `webworker` y `dom` declaran dos `self` incompatibles. Ese tsconfig **también tiene que estar en el `COPY` del `Dockerfile`** o el build rompe adentro de la imagen y no en local.
 - **Los íconos son PNG commiteados**, generados con `rsvg-convert` (se regeneraron en la etapa 6, cuando el favicon pasó de cuatro puntos cruzados a tres barras) (los comandos están en `iconos/pwa-maskable.svg`). El maskable tiene fuente propia y no es un resize del favicon: el sistema lo recorta con su forma, así que va a sangre y sin esquinas redondeadas. `iconos/` está fuera de `public/` porque es fuente de build y no algo que se sirva.
 
-**No se instala en Android sobre HTTP plano**, y no es un bug: un service worker solo se registra en contexto seguro, y la IP de LAN o de la tailnet (RNF-S4) no lo es. En iOS sí instala, porque "Agregar a inicio" no exige SW. Ver `stack.md` §3.
+**En Android se instala solo desde el HTTPS**, `https://ia-local.<tailnet>.ts.net:8443` (etapa 8): un service worker solo se registra en contexto seguro, y la IP por HTTP no lo es. Entrando por IP la app anda igual, pero Chrome no ofrece instalarla. En iOS instala de las dos formas, porque "Agregar a inicio" no exige SW. Ver `stack.md` §3.
 
 ## Dependencias
 
@@ -197,7 +197,9 @@ Este repo se empaqueta como una **imagen Docker de nginx con el `dist/` adentro*
 Ese nginx hace dos cosas y las dos importan:
 
 1. **Sirve los estáticos** con fallback de SPA (`try_files ... /index.html`), para que entrar directo a una ruta de react-router desde el celular devuelva el HTML.
-2. **Proxea `/api`** al contenedor de la API. Es lo que mantiene un solo origen, y por eso la cookie de sesión funciona sin CORS ni `SameSite=None` — que sin HTTPS (RNF-S4) dejarían el login en un bucle.
+2. **Proxea `/api`** al contenedor de la API. Es lo que mantiene un solo origen, y por eso la cookie de sesión funciona sin CORS ni `SameSite=None` — que por HTTP dejarían el login en un bucle.
+
+Escucha en el 80 (HTTP por IP, que usa la CLI) y en el 443 (HTTPS de la etapa 8), **en el mismo `server`**: lo que cambia es el transporte, no lo que se sirve. No redirige a HTTPS a propósito. **Sin los certificados montados en `/etc/nginx/certs/` el contenedor no arranca**: nginx los valida al iniciar (`../deploy/https.md`).
 
 El `nginx.conf` apunta al host `api`. Ese nombre **tiene que resolver cuando arranca nginx** o el contenedor no levanta.
 
